@@ -1,0 +1,1840 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Dependency Analysis",
+          "semanticVersion": "0.3.256001",
+          "informationUri": "https://docs.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview",
+          "rules": [
+            {
+              "id": "UA101",
+              "fullDescription": {
+                "text": "Dependency Analysis"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "UA101",
+          "message": {
+            "text": "Package Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers, Version=0.3.261302 needs to be added "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacauNOVO.csproj"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA101",
+          "message": {
+            "text": "Package Microsoft.Windows.Compatibility, Version=6.0.0 needs to be added "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacauNOVO.csproj"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA101",
+          "message": {
+            "text": "Package Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers, Version=0.3.261302 needs to be added "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/AcessoSqlSPLib/AcessoSqlSPLib/AcessoSqlSPLib.csproj"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA101",
+          "message": {
+            "text": "Package Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers, Version=0.3.261302 needs to be added "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/ClassFiltroEdite.csproj"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA101",
+          "message": {
+            "text": "Package Microsoft.Windows.Compatibility, Version=6.0.0 needs to be added "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/ClassFiltroEdite.csproj"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA101",
+          "message": {
+            "text": "Package Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers, Version=0.3.261302 needs to be added "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/SafraEstatisticaLibSql/SafraEstatisticaLibSql/SafraEstatisticaLibSql/SafraEstatisticaSql.csproj"
+                },
+                "region": {}
+              }
+            }
+          ]
+        }
+      ],
+      "columnKind": "utf16CodeUnits"
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "API Upgradability",
+          "semanticVersion": "0.3.256001",
+          "informationUri": "https://docs.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview",
+          "rules": [
+            {
+              "id": "UA0013_J",
+              "fullDescription": {
+                "text": "Replace usage of System.Windows.Forms.StatusBar, System.Windows.Forms.StatusBarDrawItemEventArgs, System.Windows.Forms.StatusBarDrawItemEventHandler"
+              }
+            },
+            {
+              "id": "UA0013_P",
+              "fullDescription": {
+                "text": "Replace usage of System.Windows.Forms.MenuItem"
+              }
+            },
+            {
+              "id": "UA0013_M",
+              "fullDescription": {
+                "text": "Replace usage of System.Windows.Forms.GridColumnStylesCollection, System.Windows.Forms.GridTablesFactory, System.Windows.Forms.GridTableStylesCollection, System.Windows.Forms.IDataGridEditingService, System.Windows.Forms.DataGrid, System.Windows.Forms.DataGrid.HitTestType, System.Windows.Forms.DataGridBoolColumn, System.Windows.Forms.DataGridCell, System.Windows.Forms.DataGridColumnStyle, System.Windows.Forms.DataGridLineStyle, System.Windows.Forms.DataGridParentRowsLabelStyle, System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter, System.Windows.Forms.DataGridTableStyle, System.Windows.Forms.DataGridTextBox, System.Windows.Forms.DataGridTextBoxColumn"
+              }
+            },
+            {
+              "id": "UA0013_N",
+              "fullDescription": {
+                "text": "Replace usage of System.Windows.Forms.MainMenu"
+              }
+            },
+            {
+              "id": "UA0013_K",
+              "fullDescription": {
+                "text": "Replace usage of System.Windows.Forms.StatusBarPanel, System.Windows.Forms.StatusBarPanelAutoSize, System.Windows.Forms.StatusBarPanelBorderStyle, System.Windows.Forms.StatusBarPanelClickEventArgs, System.Windows.Forms.StatusBarPanelClickEventHandler, System.Windows.Forms.StatusBarPanelStyle"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 59
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 70
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 675
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 677
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 678
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 685
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 691
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 697
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 701
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 704
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassNovoDataGridView.cs"
+                },
+                "region": {
+                  "startLine": 708
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassProducaoMensal.cs"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassProducaoMensal.cs"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassProducaoMensal.cs"
+                },
+                "region": {
+                  "startLine": 94
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassProducaoMensal.cs"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassProducaoTipo.cs"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassProducaoTipo.cs"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/ClassProducaoTipo.cs"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 555
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_N",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MainMenu needs to be replaced with MenuStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 556
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 565
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 568
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 569
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 570
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 571
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 575
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 591
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 54
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 55
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 59
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_N",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MainMenu needs to be replaced with MenuStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 60
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 76
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 304
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 330
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 346
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.Designer.cs"
+                },
+                "region": {
+                  "startLine": 372
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 365
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 366
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 368
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 372
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 547
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 565
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 935
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 936
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_P",
+          "message": {
+            "text": "Windows Forms Deprecated controls : MenuItem needs to be replaced with ToolStripMenuItem. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmMain.cs"
+                },
+                "region": {
+                  "startLine": 938
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmProdMensal.cs"
+                },
+                "region": {
+                  "startLine": 131
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmImprime.cs"
+                },
+                "region": {
+                  "startLine": 157
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmImprime.cs"
+                },
+                "region": {
+                  "startLine": 184
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmImprime.cs"
+                },
+                "region": {
+                  "startLine": 187
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/WinFrmImprime.cs"
+                },
+                "region": {
+                  "startLine": 188
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 96
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 100
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 101
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_J",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBar needs to be replaced with StatusStrip. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 199
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 200
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 205
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 215
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 231
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 236
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 237
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 252
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 257
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 258
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 417
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 424
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 425
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 437
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 444
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 445
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 462
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 467
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 468
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 798
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 805
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 806
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 858
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 863
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 864
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_K",
+          "message": {
+            "text": "Windows Forms Deprecated controls : StatusBarPanel needs to be replaced with ToolStripStatusLabel. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/windows-forms/5.0/winforms-deprecated-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/MonteGrid.cs"
+                },
+                "region": {
+                  "startLine": 1173
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/Linha.cs"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UA0013_M",
+          "message": {
+            "text": "Windows Forms Deprecated controls : DataGrid needs to be replaced with DataGridView. For more details see - https://docs.microsoft.com/en-us/dotnet/core/compatibility/winforms#removed-controls"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/ClassFiltroEdite/ClassFiltroEdite/Linha.cs"
+                },
+                "region": {
+                  "startLine": 81
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "columnKind": "utf16CodeUnits"
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "Component Analysis",
+          "semanticVersion": "0.3.256001",
+          "informationUri": "https://docs.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview",
+          "rules": [
+            {
+              "id": "UA102",
+              "fullDescription": {
+                "text": "Component Analysis"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "UA102",
+          "message": {
+            "text": "HighDpiMode needs to set in Main() instead of app.config or app.manifest - Application.SetHighDpiMode(HighDpiMode.<setting>). It is recommended to use SystemAware as the HighDpiMode option for better results."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///C:/VS_2022/Safra_Cacau_NOVO/PrjSafraCacau_NOVO/PrjSafraCacau_NOVO/Program.cs"
+                },
+                "region": {}
+              }
+            }
+          ]
+        }
+      ],
+      "columnKind": "utf16CodeUnits"
+    }
+  ]
+}
