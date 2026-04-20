@@ -17,7 +17,7 @@ namespace PrjSafraCacauNOVO
     {
         public bool Autentivado;
         public int privilegios;
-        public string SERVIDOR_IP;
+        //public string SERVIDOR_IP;
         private Dictionary<string, string> ListaCaminhos = new Dictionary<string, string>();
 
 
@@ -89,13 +89,13 @@ namespace PrjSafraCacauNOVO
             if (File.Exists(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt"))
             {
                 ListaCaminhos = AcessosStream.LeiaLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt");
-                SERVIDOR_IP = ListaCaminhos["SERVIDOR_IP"];
+                ConexaoAtual.SERVIDOR_IP = ListaCaminhos["SERVIDOR_IP"];
 
             }
             else
             {
                 ListaCaminhos = new Dictionary<string, string>();
-                ListaCaminhos.Add("SERVIDOR_IP", SERVIDOR_IP);//13 10
+                ListaCaminhos.Add("SERVIDOR_IP", ConexaoAtual.SERVIDOR_IP);//13 10
 
                 AcessosStream.WriteLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt", ListaCaminhos);
             }
@@ -103,7 +103,9 @@ namespace PrjSafraCacauNOVO
             Boolean sucesso = false;
             try
             {
-                sucesso = TestaConexao.CheckForInternetConnection(SERVIDOR_IP);
+                Cursor.Current = Cursors.WaitCursor;
+                sucesso = TestaConexao.CheckForInternetConnection();
+                Cursor.Current = Cursors.Default;
             }
             catch
             {
@@ -117,7 +119,9 @@ namespace PrjSafraCacauNOVO
             }
             try
             {
-                sucesso = TestaConexao.CheckForInternetConnection(SERVIDOR_IP);
+                Cursor.Current = Cursors.WaitCursor;
+                sucesso = TestaConexao.CheckForInternetConnection();
+                Cursor.Current = Cursors.Default;
             }
             catch
             {
@@ -126,8 +130,8 @@ namespace PrjSafraCacauNOVO
 
             if (sucesso)
             {
-                ConexaoAtual.SERVIDOR_IP = SERVIDOR_IP;
-                lbServidor.Text = SERVIDOR_IP;
+                //ConexaoAtual.SERVIDOR_IP = SERVIDOR_IP;
+                lbServidor.Text = ConexaoAtual.SERVIDOR_IP;
                 btnConfirme.Enabled = true;
             }
             else
@@ -156,14 +160,14 @@ namespace PrjSafraCacauNOVO
             if (File.Exists(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt"))
             {
                 ListaCaminhos = AcessosStream.LeiaLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt");
-                SERVIDOR_IP = ListaCaminhos["SERVIDOR_IP"];
+                ConexaoAtual.SERVIDOR_IP = ListaCaminhos["SERVIDOR_IP"];
 
 
             }
             else
             {
                 ListaCaminhos = new Dictionary<string, string>();
-                ListaCaminhos.Add("SERVIDOR_IP", SERVIDOR_IP);//13 10
+                ListaCaminhos.Add("SERVIDOR_IP", ConexaoAtual.SERVIDOR_IP);//13 10
 
                 AcessosStream.WriteLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt", ListaCaminhos);
             }
@@ -171,8 +175,10 @@ namespace PrjSafraCacauNOVO
             Boolean sucesso = false;
             try
             {
-
-                sucesso = TestaConexao.CheckForInternetConnection(SERVIDOR_IP);
+                Cursor.Current = Cursors.WaitCursor;
+                sucesso = TestaConexao.CheckForInternetConnection();
+                Cursor.Current = Cursors.Default;
+               //sucesso = TestaConexao.CheckForInternetConnection();
                 //System.Net.IPHostEntry entry = System.Net.Dns.GetHostEntry(SERVIDOR_IP);
 
 
@@ -189,8 +195,8 @@ namespace PrjSafraCacauNOVO
             }
             else
             {
-                ConexaoAtual.SERVIDOR_IP = SERVIDOR_IP;
-                lbServidor.Text = SERVIDOR_IP;
+                //ConexaoAtual.SERVIDOR_IP = SERVIDOR_IP;
+                lbServidor.Text = ConexaoAtual.SERVIDOR_IP;
                 btnConfirme.Enabled = true;
             }
         }

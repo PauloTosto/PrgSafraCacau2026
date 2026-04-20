@@ -49,6 +49,82 @@ namespace PrjSafraCacauNOVO.Graphics
                 default: return Brushes.Black;
             }
         }
+
+        public static SolidColorBrush CorEstagio(int cod)
+        {
+            switch (cod)
+            {
+                case 0: return Brushes.DarkBlue; //
+                case 1: return Brushes.Coral; //
+               
+                case 2: return Brushes.BlueViolet;
+                case 3: return Brushes.YellowGreen;
+                case 4: return Brushes.Chocolate;
+                case 5: return Brushes.DarkOrange;
+                
+                case 6: return Brushes.Green;
+                case 7: return Brushes.CornflowerBlue; //august
+                case 8: return Brushes.Red; //september
+                case 9: return Brushes.Blue; //october
+                case 10: return new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0xFF, 0x40, 0x40, 0x40));
+                case 11: return Brushes.Azure; //
+                case 12: return Brushes.CadetBlue; //
+                case 13: return Brushes.DarkCyan;
+                case 14: return Brushes.DarkRed;
+                case 15: return Brushes.ForestGreen;
+                case 16: return Brushes.DarkBlue;
+                case 17: return Brushes.Gold;
+                //case 18: return Brushes.CornflowerBlue; //august
+                
+
+
+
+
+
+                // case 10: return Brushes.BlanchedAlmond; //november
+                // case 11: return Brushes.YellowGreen; //december 
+                default: return Brushes.Black;
+            }
+        }
+        public static SolidColorBrush CorEstagioA(int cod)
+        {
+            switch (cod)
+            {
+                case 0: return Brushes.LightBlue; //
+                case 1: return Brushes.LightCoral; //
+
+                case 2: return Brushes.BlueViolet;
+                case 3: return Brushes.YellowGreen;
+                case 4: return Brushes.Chocolate;
+                case 5: return Brushes.DarkOrange;
+
+                case 6: return Brushes.Green;
+                case 7: return Brushes.CornflowerBlue; //august
+                case 8: return Brushes.Red; //september
+                case 9: return Brushes.Blue; //october
+                case 10: return new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0xFF, 0x40, 0x40, 0x40));
+                case 11: return Brushes.Azure; //
+                case 12: return Brushes.CadetBlue; //
+                case 13: return Brushes.DarkCyan;
+                case 14: return Brushes.DarkRed;
+                case 15: return Brushes.ForestGreen;
+                case 16: return Brushes.DarkBlue;
+                case 17: return Brushes.Gold;
+                //case 18: return Brushes.CornflowerBlue; //august
+
+
+
+
+
+
+                // case 10: return Brushes.BlanchedAlmond; //november
+                // case 11: return Brushes.YellowGreen; //december 
+                default: return Brushes.Black;
+            }
+        }
+
+
+
         public static SolidColorBrush CorSetorA(int cod)
         {
             switch (cod)
@@ -160,18 +236,15 @@ namespace PrjSafraCacauNOVO.Graphics
             
             cartesianChart.Series = series;
 
-           /* var tooltip = new DefaultTooltip
-            {
-                SelectionMode = TooltipSelectionMode.
-            };
-
-            cartesianChart.DataTooltip = tooltip;
-           */
-
-
             cartesianChart.Update();
 
         }
+
+
+
+
+
+
         public static void ConstruaGraficoPercent(LiveCharts.WinForms.CartesianChart cartesianChart, int ordem
             , LiveCharts.SeriesCollection series)
         {
@@ -558,78 +631,77 @@ namespace PrjSafraCacauNOVO.Graphics
 
         }
 
-       /* public static  void ConstruaGraficoPie(LiveCharts.WinForms.CartesianChart cartesianChart, int ordem, DataView view,
-            AcessoSqlLib.FrequenciaPeriodoInfo periodos,
-            PeriodosEnum oper)
+        public static void ConstruaGrafico_Previsao_linha(LiveCharts.WinForms.CartesianChart cartesianChart, int ordem
+            , LiveCharts.SeriesCollection series)
         {
-            cartesianChart.Location = new System.Drawing.Point(10, 10);
+
+            //cartesianChart.Location = new System.Drawing.Point(10, 10);
             cartesianChart.Name = "cartesianChart" + ordem.ToString();
-            cartesianChart.Width = 1000;
-            cartesianChart.Height = 400;
+            cartesianChart.Dock = System.Windows.Forms.DockStyle.Fill;
+            // cartesianChart.Width = 1000;
+            // cartesianChart.Height = 400;
+            PrjSafraCacauNOVO.ControleLegendas.ControleLegendas controleLegendas = new ControleLegendas.ControleLegendas();
+            cartesianChart.DefaultLegend = controleLegendas;
 
             cartesianChart.Series.Clear();
-            Func<ChartPoint, string> labelPoint = chartPoint =>
-            string.Format("{0} ({1:P})", chartPoint.Y, chartPoint.Participation);
 
-
-
-            List<string> list = new List<string>();
-            foreach (var ano in periodos.PeriodoInfoColecao.ToList().OrderBy(a => a.Inicio))
-            {
-                list.Add(ano.Inicio.Year.ToString());
-            }
 
             cartesianChart.AxisX.Clear();
             cartesianChart.AxisY.Clear();
 
+            var seri = cartesianChart.Base
+                .SeriesColors;
+
+
+
             cartesianChart.AxisX.Add(new LiveCharts.Wpf.Axis
             {
-                Title = "Anos",
-                Labels = list.ToArray()
+                Title = "Datas Coletas",
+                //Labels = list.ToArray(),
+                Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Black),
+
+                Separator = new Separator
+                {
+
+                    Step = 2.0,
+                    IsEnabled = true,
+                    StrokeThickness = 0.5,
+                    StrokeDashArray = new System.Windows.Media.DoubleCollection(4),
+                    Stroke = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 64, 79, 86))
+                }
+
             }
-            );
+             );
+
 
             cartesianChart.AxisY.Add(new LiveCharts.Wpf.Axis
             {
-                Title = "Produçao Cacau",
-                LabelFormatter = value => value.ToString(""),
-                MinValue = 0
+                Title = "Frutos (estágios) ",
+                LabelFormatter = value => value.ToString("N0"),
+                MinValue = 0,
+                Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Black),
+                Separator = new Separator
+                {
+                    StrokeThickness = 0.5,
+                    StrokeDashArray = new System.Windows.Media.DoubleCollection(4),
+                    Stroke = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 64, 79, 86))
+
+                }
+
             }
             );
             cartesianChart.LegendLocation = LegendLocation.Right;
+            cartesianChart.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.White);
 
-            LiveCharts.SeriesCollection series = new LiveCharts.SeriesCollection();
-            List<GraficoModelo> lstGraf = new List<GraficoModelo>();
-            foreach (DataRowView row in view)
-            {
-                GraficoModelo omodel = new GraficoModelo
-                {
-                    local = row["DESCRICAO"].ToString()
-                };
-                for (int i = (int)oper; i >= 0; i--)
-                {
-                    omodel.quant.Add(Math.Round(Convert.ToDouble(row["QUANT" + (i + 1).ToString()]), 0));
-                }
-                // lstGraf.Add(omodel);
-                series.Add(new StackedColumnSeries
-                {
-                    Title = omodel.local
-                    ,
-                    Values = new ChartValues<double>(omodel.quant)
-                    ,
-                    DataLabels = true
-                    ,
-                    LabelPoint = labelPoint
-                });
-            }
+
             cartesianChart.Series = series;
-            //cartesianChart.Top = sbTotal.Top + sbTotal.Height + 20;
-            //cartesianChart.Height = 600;
 
             cartesianChart.Update();
 
         }
-       */
+
+
+        
         public static void saveImage(LiveCharts.WinForms.CartesianChart cartesianChart, string nomecompletoArquivo)
         {
             try

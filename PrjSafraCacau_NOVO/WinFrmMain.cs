@@ -29,7 +29,7 @@ namespace PrjSafraCacauNOVO
 
         
         bool autenticado = false;
-        string servidor;
+        //string servidor;
         AcessoSqlLib.PeriodoInfo operiodo;
         AcessoSqlLib.FrequenciaPeriodo freq;
         AcessoSqlLib.PeriodosEnum oper = new AcessoSqlLib.PeriodosEnum();
@@ -78,10 +78,10 @@ namespace PrjSafraCacauNOVO
         // BAckGround do Excel
         // private System.ComponentModel.BackgroundWorker BackgroundWorkerExcel;
 
-        public TWinFormSafra(string servidorGeral,bool autenticadoGeral)
+        public TWinFormSafra()
         {
             
-            autenticado = false;
+            //autenticado = false;
             novoDATAGRIDVIEW = new ClassNovoDataGridView();
             novoProducaoTipo = null;
            // novoDATAGRIDVIEW.PesquisaTipoPronta = false;
@@ -101,8 +101,8 @@ namespace PrjSafraCacauNOVO
                  autenticado = true;
              }
             */
-            SERVIDOR_IP = servidorGeral;
-            autenticado = autenticadoGeral;
+            //ConexaoAtual.SERVIDOR_IP
+            //autenticado = autenticadoGeral;
 
 
              // tabControl2.Width = 1100;
@@ -126,51 +126,6 @@ namespace PrjSafraCacauNOVO
             oper = PeriodosEnum.Tres;
             operiodo = new PeriodoInfo();
             AcessoSqlLib.FrequenciaPeriodoInfo periodos = new FrequenciaPeriodoInfo(operiodo, freq);
-
-            //Environment.SpecialFolder.LocalApplicationData
-           /* if (File.Exists(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt"))
-            {
-                ListaCaminhos = AcessosStream.LeiaLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt");
-                SERVIDOR_IP = ListaCaminhos["SERVIDOR_IP"];
-                
-            }
-            else
-            {
-                ListaCaminhos = new Dictionary<string, string>();
-                ListaCaminhos.Add("SERVIDOR_IP", SERVIDOR_IP);//13 10
-                
-                AcessosStream.WriteLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt", ListaCaminhos);
-            }
-           */
-            /*Boolean sucesso = false;
-            try
-            {
-                sucesso = TestaConexao.CheckForInternetConnection(SERVIDOR_IP);
-            }
-            catch
-            {
-            }
-            if (!sucesso) // chame o configura se servidor e/ou caminho forem invalidos
-
-            {
-                MenuItem2.PerformClick();
-                try
-                {
-                    sucesso = TestaConexao.CheckForInternetConnection(SERVIDOR_IP);
-                }
-                catch
-                {
-                }
-                if (sucesso)
-                    ConexaoAtual.SERVIDOR_IP = SERVIDOR_IP;
-                else
-                {
-                    MessageBox.Show("Insucesso ao Acessar Servidor!..Encerrando Aplicativo");
-                    this.Close();
-                    //menuItem8.PerformClick();
-                }
-
-            }*/
 
              this.TabControl1.Visible = false;
         }
@@ -212,15 +167,19 @@ namespace PrjSafraCacauNOVO
             Boolean sucesso = false;
             try
             {
-                sucesso = TestaConexao.CheckForInternetConnection(SERVIDOR_IP);
+                Cursor.Current = Cursors.WaitCursor;
+                sucesso = TestaConexao.CheckForInternetConnection();
+                Cursor.Current = Cursors.Default;
+                
             }
             catch
             {
             }
             if (!sucesso)
             {
-                MessageBox.Show("Servidor Invalido!! Encerrando Aplicativo");
-                menuItem8.PerformClick();
+                MessageBox.Show("Servidor Invalido!! Fechando Página");
+                this.Close();
+                //menuItem8.PerformClick();
             }
         }
 
@@ -322,13 +281,13 @@ namespace PrjSafraCacauNOVO
             dataSet2.Tables.Clear();
             dataSet2.EndInit();
 
-            servidor = SERVIDOR_IP;
+            //servidor = SERVIDOR_IP;
             // Path_Campo = UD_SERVER.Trim().ToLower() + "\\" + PATH_BASICO.Trim().ToLower();
             // SafraEstatistica
 
             // servidor = "25.99.228.216";
 
-            acess = new AcessoDados(periodos, servidor, "", "", "  1");
+            acess = new AcessoDados(periodos, ConexaoAtual.SERVIDOR_IP, "", "", "  1");
             Cursor.Current = Cursors.WaitCursor;
             try
             {
@@ -374,7 +333,8 @@ namespace PrjSafraCacauNOVO
             novoDATAGRIDVIEW.filtroQuadra = FiltroQuadra;
             novoDATAGRIDVIEW.ModeleTabelas(dataSet2);
 
-
+            ptDataGridView1.ScrollBars = ScrollBars.Both;
+            
             ptDataGridView1.Refresh();
 
 
@@ -757,33 +717,6 @@ namespace PrjSafraCacauNOVO
             (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
         }
 
-
-        /*  private void Ocontrollegenda_LostFocus(object sender, System.Windows.RoutedEventArgs e)
-          {
-              //throw new NotImplementedException();
-              List<bool> histVisibility = new List<bool>();
-              var legends = (sender as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas).LegendEntries;
-              if (legends != null)
-              {
-                  foreach (var legend in legends)
-                  {
-                      if (legend != null)
-                      {
-                          histVisibility.Add(legend.IsVisible);
-                      }
-                  }
-              }
-          }
-          private void Ocontrollegenda_GotFocus(object sender, System.Windows.RoutedEventArgs e)
-          {
-              var legends = (sender as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas).LegendEntries;
-              if (legends != null)
-              {
-
-              }
-              //throw new NotImplementedException();
-          }
-        */
         private void Ocontrollegenda_Loaded(object sender, System.Windows.RoutedEventArgs e)
         {
             var legends = (sender as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas).LegendEntries;
@@ -796,21 +729,10 @@ namespace PrjSafraCacauNOVO
                 }
             }
             
-            //throw new NotImplementedException();
         }
 
         private void Ocontrollegenda_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            /*var legends = (sender as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas).LegendEntries;
-            if (legends != null)
-            {
-                var ultimalegenda = legends.LastOrDefault();
-                if (ultimalegenda != null)
-                {
-                    ultimalegenda.IsVisible = false;
-                }
-            }*/
-
 
         }
 
@@ -1266,18 +1188,7 @@ namespace PrjSafraCacauNOVO
         }
 
 
-
-
-
-        private void TWinFormSafra_Load(object sender, EventArgs e)
-        {
-            if (!autenticado)
-            {
-                this.Close();
-            }
-
-        }
-
+     
         private void Button2_Click(object sender, EventArgs e)
         {
             if (SetupThePrinting())
@@ -1546,7 +1457,7 @@ namespace PrjSafraCacauNOVO
                     periodos.PeriodoInfoColecao.Add(periodos[0].AddAnos(-1 * i));
                 }
 
-                servidor = SERVIDOR_IP;
+                //servidor = SERVIDOR_IP;
                 economicoExcelModeloTimacToolStripMenuItem.Enabled = false;
 
                 try

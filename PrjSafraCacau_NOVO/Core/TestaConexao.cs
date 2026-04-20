@@ -10,16 +10,17 @@ namespace PrjSafraCacauNOVO.Core
 {
     public static class TestaConexao
     {
-        public static bool CheckForInternetConnection(string Servidor)
+        public static bool CheckForInternetConnection()
         {
             /*if (Servidor.Contains("."))
             {
                 System.Net.IPHostEntry entry = System.Net.Dns.GetHostEntry(Servidor);
                 Servidor = entry.HostName;
             }*/
+            
             bool Sucesso = false;
             Ping myPing = new Ping();
-            String host = Servidor;
+            String host = ConexaoAtual.SERVIDOR_IP;
             byte[] buffer = new byte[32];
             int timeout = 20000;
             try

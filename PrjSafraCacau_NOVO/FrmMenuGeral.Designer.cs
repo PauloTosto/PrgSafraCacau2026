@@ -31,16 +31,18 @@
             MenuGeral = new System.Windows.Forms.MenuStrip();
             arquivosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             diretóriosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            produçãoCacauToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             autenticaçãoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             sairToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            produçãoCacauToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            panel1 = new System.Windows.Forms.Panel();
+            previsãoSafraDadosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             MenuGeral.SuspendLayout();
             SuspendLayout();
             // 
             // MenuGeral
             // 
             MenuGeral.ImageScalingSize = new System.Drawing.Size(20, 20);
-            MenuGeral.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { arquivosToolStripMenuItem, produçãoCacauToolStripMenuItem });
+            MenuGeral.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { arquivosToolStripMenuItem, produçãoCacauToolStripMenuItem, previsãoSafraDadosToolStripMenuItem });
             MenuGeral.Location = new System.Drawing.Point(0, 0);
             MenuGeral.Name = "MenuGeral";
             MenuGeral.Size = new System.Drawing.Size(1137, 28);
@@ -57,9 +59,22 @@
             // diretóriosToolStripMenuItem
             // 
             diretóriosToolStripMenuItem.Name = "diretóriosToolStripMenuItem";
-            diretóriosToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
+            diretóriosToolStripMenuItem.Size = new System.Drawing.Size(179, 26);
             diretóriosToolStripMenuItem.Text = "&Diretórios";
             diretóriosToolStripMenuItem.Click += diretóriosToolStripMenuItem_Click;
+            // 
+            // autenticaçãoToolStripMenuItem
+            // 
+            autenticaçãoToolStripMenuItem.Name = "autenticaçãoToolStripMenuItem";
+            autenticaçãoToolStripMenuItem.Size = new System.Drawing.Size(179, 26);
+            autenticaçãoToolStripMenuItem.Text = "&Autenticação";
+            // 
+            // sairToolStripMenuItem
+            // 
+            sairToolStripMenuItem.Name = "sairToolStripMenuItem";
+            sairToolStripMenuItem.Size = new System.Drawing.Size(179, 26);
+            sairToolStripMenuItem.Text = "&Sair";
+            sairToolStripMenuItem.Click += sairToolStripMenuItem_Click;
             // 
             // produçãoCacauToolStripMenuItem
             // 
@@ -68,24 +83,27 @@
             produçãoCacauToolStripMenuItem.Text = "Produção Cacau";
             produçãoCacauToolStripMenuItem.Click += produçãoCacauToolStripMenuItem_Click;
             // 
-            // autenticaçãoToolStripMenuItem
+            // panel1
             // 
-            autenticaçãoToolStripMenuItem.Name = "autenticaçãoToolStripMenuItem";
-            autenticaçãoToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
-            autenticaçãoToolStripMenuItem.Text = "&Autenticação";
+            panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            panel1.Location = new System.Drawing.Point(0, 28);
+            panel1.Name = "panel1";
+            panel1.Size = new System.Drawing.Size(1137, 431);
+            panel1.TabIndex = 1;
             // 
-            // sairToolStripMenuItem
+            // previsãoSafraDadosToolStripMenuItem
             // 
-            sairToolStripMenuItem.Name = "sairToolStripMenuItem";
-            sairToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
-            sairToolStripMenuItem.Text = "&Sair";
-            sairToolStripMenuItem.Click += sairToolStripMenuItem_Click;
+            previsãoSafraDadosToolStripMenuItem.Name = "previsãoSafraDadosToolStripMenuItem";
+            previsãoSafraDadosToolStripMenuItem.Size = new System.Drawing.Size(163, 24);
+            previsãoSafraDadosToolStripMenuItem.Text = "Previsão Safra Dados";
+            previsãoSafraDadosToolStripMenuItem.Click += previsãoSafraDadosToolStripMenuItem_Click;
             // 
             // FrmMenuGeral
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1137, 459);
+            Controls.Add(panel1);
             Controls.Add(MenuGeral);
             MainMenuStrip = MenuGeral;
             Name = "FrmMenuGeral";
@@ -104,5 +122,7 @@
         private System.Windows.Forms.ToolStripMenuItem diretóriosToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem autenticaçãoToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem sairToolStripMenuItem;
+        private System.Windows.Forms.Panel panel1;
+        private System.Windows.Forms.ToolStripMenuItem previsãoSafraDadosToolStripMenuItem;
     }
 }

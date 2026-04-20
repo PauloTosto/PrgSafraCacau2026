@@ -313,6 +313,10 @@ namespace PrjSafraCacauNOVO
 
             DataColumn[] childColumn = new DataColumn[1];
             DataRelation[] myDataRelation = new DataRelation[7];
+            if (DataSet1.Tables.Count == 0)
+            {
+                return;
+            }
             parentColumn[0] = DataSet1.Tables["Setor_Soma"].Columns["Setor"];
             childColumn[0] = DataSet1.Tables["Gleba_Soma"].Columns["Setor"];
             myDataRelation[0] = new DataRelation("SetorGlebas_Soma", parentColumn, childColumn, true);
@@ -376,6 +380,12 @@ namespace PrjSafraCacauNOVO
             {
                 oSource = new BindingSource();
                 RelacoesDataSet();
+                if (DisplaySetor == null)
+                {
+                    System.Windows.Forms.MessageBox.Show("Nenhum Registro Encontrado", "",
+                                           MessageBoxButtons.OKCancel, MessageBoxIcon.Asterisk);
+                    return;
+                }
                 AtualizeDefaultView(DisplaySetor);
                 AtualizeDefaultView(DisplayTotal);
                 AtualizeDefaultView(DisplayGleba);

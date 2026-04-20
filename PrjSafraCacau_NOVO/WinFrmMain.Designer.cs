@@ -80,8 +80,8 @@
             btnSalveGrafico = new System.Windows.Forms.Button();
             tabControl2 = new System.Windows.Forms.TabControl();
             sbTotal = new System.Windows.Forms.StatusStrip();
-            ptDataGridView1 = new System.Windows.Forms.DataGridView();
             TabControl1 = new System.Windows.Forms.TabControl();
+            ptDataGridView1 = new System.Windows.Forms.DataGridView();
             panel1.SuspendLayout();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)NumericUpDown1).BeginInit();
@@ -97,8 +97,8 @@
             TPSetores.SuspendLayout();
             pnGraficos.SuspendLayout();
             groupBox2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)ptDataGridView1).BeginInit();
             TabControl1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)ptDataGridView1).BeginInit();
             SuspendLayout();
             // 
             // MenuItem5
@@ -479,9 +479,9 @@
             // TPSetores
             // 
             TPSetores.AutoScroll = true;
+            TPSetores.Controls.Add(ptDataGridView1);
             TPSetores.Controls.Add(pnGraficos);
             TPSetores.Controls.Add(sbTotal);
-            TPSetores.Controls.Add(ptDataGridView1);
             TPSetores.Location = new System.Drawing.Point(4, 29);
             TPSetores.Margin = new System.Windows.Forms.Padding(5);
             TPSetores.Name = "TPSetores";
@@ -557,23 +557,12 @@
             // 
             sbTotal.Dock = System.Windows.Forms.DockStyle.None;
             sbTotal.ImageScalingSize = new System.Drawing.Size(20, 20);
-            sbTotal.Location = new System.Drawing.Point(20, 259);
+            sbTotal.Location = new System.Drawing.Point(9, 283);
             sbTotal.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             sbTotal.Name = "sbTotal";
             sbTotal.Size = new System.Drawing.Size(202, 22);
             sbTotal.SizingGrip = false;
             sbTotal.TabIndex = 3;
-            // 
-            // ptDataGridView1
-            // 
-            ptDataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            ptDataGridView1.Dock = System.Windows.Forms.DockStyle.Top;
-            ptDataGridView1.Location = new System.Drawing.Point(0, 0);
-            ptDataGridView1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            ptDataGridView1.Name = "ptDataGridView1";
-            ptDataGridView1.RowHeadersWidth = 51;
-            ptDataGridView1.Size = new System.Drawing.Size(1496, 249);
-            ptDataGridView1.TabIndex = 0;
             // 
             // TabControl1
             // 
@@ -591,6 +580,17 @@
             TabControl1.SelectedIndexChanged += TabControl1_SelectedIndexChanged;
             TabControl1.Selecting += TabControl1_Selecting;
             // 
+            // ptDataGridView1
+            // 
+            ptDataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            ptDataGridView1.Dock = System.Windows.Forms.DockStyle.Top;
+            ptDataGridView1.Location = new System.Drawing.Point(0, 0);
+            ptDataGridView1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            ptDataGridView1.Name = "ptDataGridView1";
+            ptDataGridView1.RowHeadersWidth = 51;
+            ptDataGridView1.Size = new System.Drawing.Size(1496, 257);
+            ptDataGridView1.TabIndex = 5;
+            // 
             // TWinFormSafra
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
@@ -606,7 +606,6 @@
             Name = "TWinFormSafra";
             Text = "M.Libanio Agrícola S.A. - Acompanhamento da Produção de Cacau ";
             WindowState = System.Windows.Forms.FormWindowState.Maximized;
-            Load += TWinFormSafra_Load;
             panel1.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
@@ -626,8 +625,8 @@
             pnGraficos.ResumeLayout(false);
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)ptDataGridView1).EndInit();
             TabControl1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)ptDataGridView1).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -680,8 +679,8 @@
         private System.Windows.Forms.GroupBox groupBox2;
         private System.Windows.Forms.RadioButton rbProdutividade;
         private System.Windows.Forms.RadioButton rbProducao;
-        private System.Windows.Forms.DataGridView ptDataGridView1;
         private System.Windows.Forms.ToolStripMenuItem menuAutentica;
+        private System.Windows.Forms.DataGridView ptDataGridView1;
     }
 }
 

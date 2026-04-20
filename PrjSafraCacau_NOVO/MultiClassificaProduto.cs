@@ -27,7 +27,11 @@ namespace PrjSafraCacauNOVO
             DataSet DataSetClass = new DataSet();
             try
             {
-             
+                if (DataSet1.Tables.Count == 0)
+                {
+                    return DataSetClass;
+                    
+                }
                 Producao = DataSet1.Tables["PRODUTO"].Copy();
                 TipoProd = acess.PegTipoProd().Copy();
 

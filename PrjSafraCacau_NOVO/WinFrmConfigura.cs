@@ -11,7 +11,7 @@ namespace PrjSafraCacauNOVO
 {
     public partial class WinFrmConfigura : Form
     {
-        public string servidor = "";
+        //public string servidor = "";
         public Dictionary<string, string> ListaCaminhos;
         private bool sucesso;
         public WinFrmConfigura()
@@ -19,26 +19,30 @@ namespace PrjSafraCacauNOVO
             if (File.Exists(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt"))
             {
                 ListaCaminhos = AcessosStream.LeiaLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt");
-                servidor = ListaCaminhos["SERVIDOR_IP"];
+                ConexaoAtual.SERVIDOR_IP = ListaCaminhos["SERVIDOR_IP"];
 
             }
 
 
             InitializeComponent();
-            textBoxServidor.Text = servidor;
+            textBoxServidor.Text = ConexaoAtual.SERVIDOR_IP;
 
 
         }
 
         private void BtnOK_Click(object sender, EventArgs e)
         {
-           // bool Sucesso = TestaConexao.CheckForInternetConnection(servidor);
+            // bool Sucesso = TestaConexao.CheckForInternetConnection(servidor);
             if (!sucesso)
-                sucesso = TestaConexao.CheckForInternetConnection(servidor);
-
+            {
+                Cursor.Current = Cursors.WaitCursor;
+                sucesso = TestaConexao.CheckForInternetConnection();
+                Cursor.Current = Cursors.Default;
+                
+            }
             if (sucesso)
             {
-                ListaCaminhos["SERVIDOR_IP"] = servidor;
+                ListaCaminhos["SERVIDOR_IP"] = ConexaoAtual.SERVIDOR_IP;
 
                 AcessosStream.WriteLista(Environment.SpecialFolder.LocalApplicationData + "ConfigServidor.txt", ListaCaminhos);
             }
@@ -50,18 +54,26 @@ namespace PrjSafraCacauNOVO
 
         private void TextBoxServidor_Validating(object sender, CancelEventArgs e)
         {
-            servidor = (sender as TextBox).Text;
-            if (servidor == "") { return; }
-            sucesso = TestaConexao.CheckForInternetConnection(servidor);
+            string servidor = ConexaoAtual.SERVIDOR_IP;
+            ConexaoAtual.SERVIDOR_IP = (sender as TextBox).Text;
+            if (ConexaoAtual.SERVIDOR_IP == "") {
+                ConexaoAtual.SERVIDOR_IP = servidor;
+                return; 
+            }
+            Cursor.Current = Cursors.WaitCursor;
+            sucesso = TestaConexao.CheckForInternetConnection();
+            Cursor.Current = Cursors.Default;
+           
             if (!sucesso)
             {
                 servidor = "";
-               // e.Cancel = true;
+                // e.Cancel = true;
+                ConexaoAtual.SERVIDOR_IP = servidor;
                 MessageBox.Show("Servidor Invalido");
                 
             }
-            else
-                ConexaoAtual.SERVIDOR_IP = servidor;
+           // else
+             //   ConexaoAtual.SERVIDOR_IP = servidor;
         }
 
         private void btnCancela_Click(object sender, EventArgs e)

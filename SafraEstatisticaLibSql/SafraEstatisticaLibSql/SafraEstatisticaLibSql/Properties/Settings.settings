@@ -1,0 +1,41 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="SafraEstatisticaSql.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="Conexao_MySQL" Type="System.String" Scope="User">
+      <Value Profile="(Default)">server=localhost;user id=root;persistsecurityinfo=True;database=clonesmysql;password=mlsa</Value>
+    </Setting>
+    <Setting Name="ConexaoLocal" Type="(Connection string)" Scope="Application">
+      <DesignTimeValue Profile="(Default)">&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;SerializableConnectionString xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;ConnectionString&gt;Data Source=NT-PTOSTO\SQLSERVER2016;Initial Catalog=MLIBANIODADOS;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$&lt;/ConnectionString&gt;
+  &lt;ProviderName&gt;System.Data.SqlClient&lt;/ProviderName&gt;
+&lt;/SerializableConnectionString&gt;</DesignTimeValue>
+      <Value Profile="(Default)">Data Source=NT-PTOSTO\SQLSERVER2016;Initial Catalog=MLIBANIODADOS;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$</Value>
+    </Setting>
+    <Setting Name="ConexaoServidor" Type="(Connection string)" Scope="Application">
+      <DesignTimeValue Profile="(Default)">&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;SerializableConnectionString xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;ConnectionString&gt;Data Source=SERVIDOR;Initial Catalog=MLIBANIODADOS;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$&lt;/ConnectionString&gt;
+  &lt;ProviderName&gt;System.Data.SqlClient&lt;/ProviderName&gt;
+&lt;/SerializableConnectionString&gt;</DesignTimeValue>
+      <Value Profile="(Default)">Data Source=SERVIDOR;Initial Catalog=MLIBANIODADOS;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$</Value>
+    </Setting>
+    <Setting Name="ConexaoLocalPlantas" Type="(Connection string)" Scope="Application">
+      <DesignTimeValue Profile="(Default)">&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;SerializableConnectionString xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;ConnectionString&gt;Data Source=NT-PTOSTO\SQLSERVER2016;Initial Catalog=plantas_novo;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$&lt;/ConnectionString&gt;
+  &lt;ProviderName&gt;System.Data.SqlClient&lt;/ProviderName&gt;
+&lt;/SerializableConnectionString&gt;</DesignTimeValue>
+      <Value Profile="(Default)">Data Source=NT-PTOSTO\SQLSERVER2016;Initial Catalog=plantas_novo;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$</Value>
+    </Setting>
+    <Setting Name="ConexaoServidorPlantas" Type="(Connection string)" Scope="Application">
+      <DesignTimeValue Profile="(Default)">&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;SerializableConnectionString xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;ConnectionString&gt;Data Source=SERVIDOR;Initial Catalog=plantas_novo;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$&lt;/ConnectionString&gt;
+  &lt;ProviderName&gt;System.Data.SqlClient&lt;/ProviderName&gt;
+&lt;/SerializableConnectionString&gt;</DesignTimeValue>
+      <Value Profile="(Default)">Data Source=SERVIDOR;Initial Catalog=plantas_novo;Persist Security Info=True;User ID=apimlsa;Password=MLibanio123$</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>
