@@ -1,10 +1,15 @@
 ﻿using ClassFiltroEdite;
-using LiveCharts.Wpf;
-using LiveCharts;
+// MIGRAÇÃO PARA LIVECHARTCORE 2.0
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
 using PrjSafraCacauNOVO.Graphics;
 using PrjSafraCacauNOVO.Models;
 
-
+// COMPATIBILIDADE: Manter imports do LiveCharts v0 para método Series() obsoleto
+using LiveCharts;
+using LiveCharts.Wpf;
 
 //using Microsoft.Office.Interop.Excel;
 using PrjSafraCacauNOVO.Servicos;
@@ -16,7 +21,6 @@ using System.Linq;
 
 //using System.Windows.Controls;
 using System.Windows.Forms;
-using System.Windows.Forms.Integration;
 using System.Threading.Tasks;
 
 namespace SafraCacauMLSA
@@ -54,7 +58,8 @@ namespace SafraCacauMLSA
         Dictionary<string, double> dicMaxVassouras;
         Dictionary<string, double> dicMaxOutros;
 
-        List<ElementHost> lstGraphicos = new List<ElementHost>();
+        // MIGRADO: Mudou de ElementHost (WPF) para CartesianChart (WinForms) direto
+        List<LiveChartsCore.SkiaSharpView.WinForms.CartesianChart> lstGraphicos = new List<LiveChartsCore.SkiaSharpView.WinForms.CartesianChart>();
         
         DataGridView dgvDados;
         DataTable dtJunte;
@@ -921,11 +926,12 @@ namespace SafraCacauMLSA
             JuntaAsDuasPesquisas();
             AltereCamposdtJunte();
 
+            // MIGRADO: Limpar gráficos antigos
             foreach (System.Windows.Forms.Control otab in tabControl2.Controls)
             {
                 foreach (System.Windows.Forms.Control ocontrol in otab.Controls)
                 {
-                    if (ocontrol is LiveCharts.WinForms.CartesianChart)
+                    if (ocontrol is LiveChartsCore.SkiaSharpView.WinForms.CartesianChart)
                     {
                         otab.Controls.Remove(ocontrol);
                     }
@@ -933,12 +939,12 @@ namespace SafraCacauMLSA
                 tabControl2.Controls.Remove(otab);
             }
             tabControl2.TabPages.Clear();
-            
 
+            // MIGRADO: Criar gráfico com LiveChartsCore 2.0
             lstGraphicos.Clear();
-            lstGraphicos.Add(new LiveCharts.WinForms.CartesianChart());
+            lstGraphicos.Add(new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart());
             tabControl2.Controls.Add(new TabPage("Geral"));
-            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add((lstGraphicos[0] as LiveCharts.WinForms.CartesianChart));
+            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add(lstGraphicos[0]);
 
 
             (tabControl2.Controls[tabControl2.Controls.Count - 1] as TabPage).AutoScroll = true;
@@ -949,9 +955,10 @@ namespace SafraCacauMLSA
 
             tabControl2.Controls[tabControl2.Controls.Count - 1].Refresh();
 
-            lstGraphicos.Add(new LiveCharts.WinForms.CartesianChart());
+            // MIGRADO: Segundo gráfico (Participação)
+            lstGraphicos.Add(new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart());
             tabControl2.Controls.Add(new TabPage("Participação"));
-            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart));
+            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add(lstGraphicos[1]);
 
             //if (menuItem_Arroba.Checked)
             // (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (%)";
@@ -1016,66 +1023,107 @@ namespace SafraCacauMLSA
             tabControl2.Visible = true;
         }
 
+        // MIGRADO: ReconstruaGraficos0 para LiveChartsCore 2.0
         private void ReconstruaGraficos0()
         {
             List<string> list = new List<string>();
-            
+
             foreach (var ano in lstDataSet[1].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
             foreach (var ano in lstDataSet[0].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
 
+            // MIGRADO: Usar ClassGraficosV2 com ISeries[]
+            var series = SeriesV2(0);
+            ClassGraficosV2.ConstruaGrafico(lstGraphicos[0], 0, series);
 
-            
+            // MIGRADO: Configurar eixos com LiveChartsCore 2.0
+            lstGraphicos[0].XAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Datas Coleta",
+                    Labels = list.ToArray(),
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    SeparatorsAtCenter = false,
+                    ForceStepToMin = true,
+                    MinStep = 2.0
+                }
+            };
 
-            ClassGraficos.ConstruaGrafico((lstGraphicos[0] as LiveCharts.WinForms.CartesianChart), 0
-                , Series()
-                );
+            lstGraphicos[0].YAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Frutos Estágios(unid)",
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    MinLimit = 0,
+                    Labeler = value => value.ToString("N0")
+                }
+            };
 
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-            //if (menuItem_Arroba.Checked)
-            // (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (@)";
-            // else
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Frutos Estágios(unid)";
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Separator.IsEnabled = true;
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Separator.Step = 2.0;
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Title = "Datas Coleta";
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].SetTitleTop(6);
-
-            LiveCharts.WinForms.CartesianChart chart = (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart);
-            PrjSafraCacauNOVO.ControleLegendas.ControleLegendas ocontrollegenda =
-            chart.Base.ChartLegend as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas;
-            ocontrollegenda.Loaded += Ocontrollegenda_Loaded;
-            //  ocontrollegenda.PropertyChanged += Ocontrollegenda_PropertyChanged1;
-            // ocontrollegenda.PropertyChanged += Ocontrollegenda_PropertyChanged;
+            // NOTA: LiveChartsCore 2.0 não usa controle de legenda personalizado WPF
+            // A legenda é configurada diretamente nas propriedades do gráfico
+            lstGraphicos[0].LegendPosition = LiveChartsCore.Measure.LegendPosition.Right;
         }
 
 
+        // MIGRADO: ReconstruaGraficos1 para LiveChartsCore 2.0
         private void ReconstruaGraficos1()
         {
             List<string> list = new List<string>();
             foreach (var ano in lstDataSet[1].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
             foreach (var ano in lstDataSet[0].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
 
-            /// STACKED tipo = 1
-            ClassGraficos.ConstruaGraficoPercent((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart), 0
-                , Series(1)
-                );
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Separator.Step = 2;
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Title = "Datas Coleta";
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Frutos Estagios(%)";
+            // MIGRADO: Gráfico de percentuais com StackedColumnSeries
+            var series = SeriesV2(1);
+            ClassGraficosV2.ConstruaGraficoPercent(lstGraphicos[1], 1, series);
 
+            // MIGRADO: Configurar eixos
+            lstGraphicos[1].XAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Datas Coleta",
+                    Labels = list.ToArray(),
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    MinStep = 2.0
+                }
+            };
+
+            lstGraphicos[1].YAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Frutos Estagios(%)",
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    MinLimit = 0,
+                    // Formatação percentual (multiplica por 100)
+                    Labeler = value => (100 * value).ToString("N1") + "%"
+                }
+            };
         }
 
         private void Ocontrollegenda_Loaded(object sender, System.Windows.RoutedEventArgs e)
@@ -1103,6 +1151,93 @@ namespace SafraCacauMLSA
         /// <returns></returns>
         /// Rotinas Graficos
 
+        // MIGRADO: Novo método SeriesV2 para LiveChartsCore 2.0
+        private ISeries[] SeriesV2(int tipo = 0, List<string> TitulosRemovidos = null)
+        {
+            int codCor = 0;
+            List<ISeries> seriesList = new List<ISeries>();
+
+            int lim = ProduzidoDtaColheitas.Rows.Count;
+
+            DataView oView = ((dgvFrutos.DataSource as BindingSource).DataSource as DataTable).AsDataView();
+
+            Dictionary<string, double> lstmap = new Dictionary<string, double>();
+            oView = dtJunte.AsDataView();
+
+            foreach (DataRowView row in oView)
+            {
+                GraficoModelo omodel = new GraficoModelo
+                {
+                    local = row["ESTAGIO"].ToString()
+                };
+
+                int cod = codCor++;
+
+                // Para cada coluna desta linha poe o valor na lista
+                foreach (DataColumn col in dtJunte.Columns)
+                {
+                    if ((col.ColumnName.ToUpper() != "ESTAGIO") && (col.ColumnName.ToUpper() != "NUM")
+                                          && (col.ColumnName.ToUpper() != "PERC") && (col.ColumnName.ToUpper() != "FRUTOSPLANTA"))
+                    {
+                        if (row[col.ColumnName] == DBNull.Value) { continue; }
+
+                        omodel.quant.Add(Math.Round(Convert.ToDouble(row[col.ColumnName]), 0));
+                    }
+                }
+
+                // MIGRADO: Tipos de série para LiveChartsCore 2.0
+                if (tipo == 0) // line e column (caso só uma)
+                {
+                    if ((lim - 1) != 0)
+                    {
+                        // LineSeries
+                        var lineSeries = new LineSeries<double>
+                        {
+                            Name = omodel.local,
+                            Values = omodel.quant.ToArray(),
+                            Fill = null, // Transparente
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 },
+                            GeometrySize = 10,
+                            GeometryFill = new SolidColorPaint(SKColors.White),
+                            GeometryStroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 }
+                        };
+                        seriesList.Add(lineSeries);
+                    }
+                    else
+                    {
+                        // ColumnSeries
+                        var columnSeries = new ColumnSeries<double>
+                        {
+                            Name = omodel.local,
+                            Values = omodel.quant.ToArray(),
+                            Fill = new SolidColorPaint(ClassGraficosV2.CorEstagioASK(cod)),
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 }
+                        };
+                        seriesList.Add(columnSeries);
+                    }
+                }
+                else if (tipo == 1)
+                {
+                    // StackedColumnSeries com percentuais
+                    var stackedSeries = new StackedColumnSeries<double>
+                    {
+                        Name = omodel.local,
+                        Values = omodel.quant.ToArray(),
+                        Fill = new SolidColorPaint(ClassGraficosV2.CorEstagioASK(cod)),
+                        Stroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 },
+                        DataLabelsSize = 10,
+                        DataLabelsPaint = new SolidColorPaint(SKColors.Black),
+                        DataLabelsFormatter = (point) => "" // Labels vazios
+                    };
+                    seriesList.Add(stackedSeries);
+                }
+            }
+
+            return seriesList.ToArray();
+        }
+
+        // MANTIDO: Método antigo Series() para compatibilidade (pode remover após testes)
+        [Obsolete("Usar SeriesV2() - este método usa LiveCharts v0")]
         private LiveCharts.SeriesCollection Series(int tipo = 0, List<string> TitulosRemovidos = null)
         {
             int codCor = 0;
