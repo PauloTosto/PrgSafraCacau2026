@@ -1,60 +1,94 @@
 # 🚧 MIGRAÇÃO EM ANDAMENTO: WinFrmMain.cs
 
-**Status:** COMMIT 1/10 - Em Progresso  
-**Tempo:** 00:05 / ~1h30  
+**Status:** COMMITS 1-4 CONCLUÍDOS - FASE 1 PARCIAL  
+**Tempo:** 00:20 / ~1h30  
 **Branch:** test/livechartcore-poc
 
 ---
 
-## ✅ COMMIT 1: Imports e lstGraphicos - PARCIAL
+## ✅ COMMITS 1-4: Estrutura Básica - PARCIAL
 
 ### Feito:
-- ✅ Imports atualizados para LiveChartsCore 2.0
-- ✅ Tipo de `lstGraphicos` mudado
-- ⚠️ **NÃO COMPILA AINDA** (esperado - fase incremental)
+- ✅ Commit 1: Imports atualizados para LiveChartsCore 2.0
+- ✅ Commit 1: Tipo de `lstGraphicos` mudado
+- ✅ Commit 2: Método `ConstruaGraficos()` migrado
+- ✅ Commit 3: Método `ReconstruaGraficos0()` migrado
+- ✅ Commit 4: Método `ReconstruaGraficos1()` migrado
+- ✅ Método `SeriesV2()` criado (STUB temporário)
+- ⚠️ **NÃO COMPILA AINDA** - faltam métodos de menu
 
-### Próximos Passos (Commit 2):
-- [ ] Atualizar método `ConstruaGraficos()`
-- [ ] Trocar criação de gráficos
-- [ ] Remover casts para LiveCharts.WinForms
+### Próximos Passos (Commit 5-9):
+- [ ] Implementar SeriesV2() completo (lógica completa)
+- [ ] Comentar métodos MenuItem4_Click (ActualValues)
+- [ ] Comentar métodos menuItem_Kilo/Arroba_Click
+- [ ] Ou migrar todos de uma vez
 
-### Erros Atuais (34):
-- Todos os casts `(lstGraphicos[x] as LiveCharts.WinForms.CartesianChart)` 
-- Serão corrigidos nos próximos commits
+### Erros Atuais (22):
+- Métodos de menu ainda usam casts para v0
+- MenuItem4_Click usa ActualValues (não existe em v2)
+- Serão todos migrados/comentados nos próximos commits
 
 ---
 
 ## 📊 Progresso Commits
 
 ```
-[✅] Commit 1: Imports e tipo (PARCIAL - não compila)
-[ ] Commit 2: ConstruaGraficos básico
-[ ] Commit 3: ReconstruaGraficos0
-[ ] Commit 4: ReconstruaGraficos1  
-[ ] Commit 5: SeriesV2 (v1)
-[ ] Commit 6: SeriesV2 completo
-────── PAUSA OPCIONAL ──────
-[ ] Commit 7: MenuItem4_Click
-[ ] Commit 8: menuItem_Kilo_Click
-[ ] Commit 9: menuItem_Arroba_Click
-[ ] Commit 10: Testes finais
+[✅] Commit 1: Imports e tipo
+[✅] Commit 2: ConstruaGraficos
+[✅] Commit 3-4: ReconstruaGraficos0/1
+[ ] Commit 5: Implementar SeriesV2 completo
+[ ] Commit 6-9: Métodos de menu
+────── PAUSA RECOMENDADA ──────
 ```
 
 ---
 
-## 🔧 Arquivos Modificados
+## ⚠️ DECISÃO NECESSÁRIA
 
-- `PrjSafraCacau_NOVO/WinFrmMain.cs` (em migração)
+### Opção A: Continuar Migração Completa (1h+)
+- Implementar SeriesV2 completo
+- Migrar/comentar todos métodos de menu
+- **Risco:** Sessão pode terminar antes de completar
+
+### Opção B: COMMIT ATUAL + PAUSAR ⭐ RECOMENDADO
+- Fazer commit do progresso
+- Documentar próximos passos
+- **Próxima sessão:** Continuar do ponto exato
 
 ---
 
-## 📝 Notas
+## 📝 Estado do Código
 
-- CustomSeriesViewModel comentado (relacionado a WPF)
-- Imports mantêm LiveCharts v0 para compatibilidade
-- lstGraphicos agora é LiveChartsCore.SkiaSharpView.WinForms.CartesianChart
+### ✅ Funcionando:
+- Estrutura básica ConstruaGraficos
+- ReconstruaGraficos0/1 (quando SeriesV2 implementado)
+
+### ⏳ Pendente:
+- SeriesV2() - stub vazio (precisa implementar)
+- MenuItem4_Click - usa ActualValues
+- menuItem_Kilo_Click - precisa migrar
+- menuItem_Arroba_Click - precisa migrar
+- +15 outros pontos que usam gráficos
+
+---
+
+## 🎯 Recomendação
+
+**PAUSAR AQUI E FAZER COMMIT**
+
+**Motivos:**
+1. ✅ Progresso significativo salvo (4 métodos migrados)
+2. ⚠️ Faltam ~1h de trabalho
+3. ⚠️ Sessão pode acabar
+4. ✅ Ponto de recuperação claro
+
+**Próxima Sessão:**
+- Implementar SeriesV2 completo (~30min)
+- Migrar métodos de menu (~30min)
+- Testar (~15min)
 
 ---
 
 **Última Atualização:** $(Get-Date -Format "HH:mm:ss")  
-**Próximo Commit:** Atualizar ConstruaGraficos()
+**Status:** RECOMENDO PAUSAR E COMMIT
+

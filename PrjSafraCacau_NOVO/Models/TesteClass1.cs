@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using LiveCharts.Wpf;
-using LiveCharts;
-using LiveCharts.WinForms;
+// MIGRAÇÃO PARA LIVECHARTCORE 2.0 - POC
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
 using Brushes = System.Windows.Media.Brushes;
 
 
@@ -17,57 +19,50 @@ namespace PrjSafraCacauNOVO.Models
     {
         public class OutroTeste
         {
-            public SeriesCollection senderChart { get; set; }
+            // MIGRADO PARA LIVECHARTCORE 2.0
+            public ISeries[] senderChart { get; set; }
             public double[] dataValues = { 1, 7, 4, 8, 3, 12, 4, 3, 2, 21, 4, 2, 7, 3, 23, 34, 5, 47, 2, 3, 45, 58, 3, 4 };
             public string[] dateValues = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
                                  , "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 
             public void ssMainWindow()
             {
-                var doubleMapperWithMonthColors = new LiveCharts.Configurations.CartesianMapper<double>()
-                    .X((value, index) => index)
-                    .Y((value) => value)
-                    .Fill((v, i) =>
-                    {
-                        switch (i % 12)
-                        {
-                            case 0: return Brushes.LightBlue; //january
-                        case 1: return Brushes.LightCoral; //february
-                        case 2: return Brushes.PaleGoldenrod; //march
-                        case 3: return Brushes.OrangeRed; //april
-                        case 4: return Brushes.BlueViolet; //may
-                        case 5: return Brushes.Chocolate; //june
-                        case 6: return Brushes.PaleVioletRed; //july
-                        case 7: return Brushes.CornflowerBlue; //august
-                        case 8: return Brushes.Orchid; //september
-                        case 9: return Brushes.Thistle; //october
-                        case 10: return Brushes.BlanchedAlmond; //november
-                        case 11: return Brushes.YellowGreen; //december 
-                        default: return Brushes.Red;
-                        }
-                    });
-
-                LiveCharts.Charting.For<double>(doubleMapperWithMonthColors, SeriesOrientation.Horizontal);
-
-
-
-                senderChart = new SeriesCollection();
-
-                var columnSeries = new ColumnSeries() { Values = new ChartValues<double>(), DataLabels = true, Title = "Appointments" };
-                var labels = this.dateValues;
-
-                foreach (var val in dataValues)
+                // MIGRADO: LiveChartsCore usa um sistema de cores diferente
+                // As cores agora são aplicadas diretamente nas séries usando SkiaSharp (SKColor)
+                var colors = new SKColor[]
                 {
-                    columnSeries.Values.Add(val);
-                }
+                    SKColors.LightBlue,      // january
+                    SKColors.LightCoral,     // february
+                    SKColors.PaleGoldenrod,  // march
+                    SKColors.OrangeRed,      // april
+                    SKColors.BlueViolet,     // may
+                    SKColors.Chocolate,      // june
+                    SKColors.PaleVioletRed,  // july
+                    SKColors.CornflowerBlue, // august
+                    SKColors.Orchid,         // september
+                    SKColors.Thistle,        // october
+                    SKColors.BlanchedAlmond, // november
+                    SKColors.YellowGreen     // december
+                };
 
-                this.senderChart.Add(columnSeries);
+                // MIGRADO: SeriesCollection agora é ISeries[]
+                var columnSeries = new ColumnSeries<double>
+                {
+                    Values = dataValues.ToList(),
+                    DataLabelsSize = 12,
+                    DataLabelsPaint = new SolidColorPaint(SKColors.Black),
+                    Name = "Appointments",
+                    // Aplicar cores por valor
+                    Fill = new SolidColorPaint(SKColors.CornflowerBlue),
+                    Stroke = null
+                };
 
-                //DataContext = this;
+                this.senderChart = new ISeries[] { columnSeries };
+
+                // NOTA: Para cores diferentes por coluna, seria necessário criar
+                // múltiplas séries ou usar um mapper customizado diferente
+                // Exemplo documentado em: https://lvcharts.com/docs/winforms/2.0.0-rc3.2/gallery
             }
-
-
         }
-
     }
 }

@@ -379,7 +379,18 @@ namespace PrjSafraCacauNOVO
 
 
         }
+
+        // MIGRADO: Novo método SeriesV2 para LiveChartsCore 2.0 (STUB TEMPORÁRIO)
+        // TODO: Implementar lógica completa nos próximos commits
+        private ISeries[] SeriesV2(int tipo = 0, List<string> TitulosRemovidos = null)
+        {
+            // STUB: Retorna array vazio por enquanto
+            // Será implementado nos próximos commits (5-6)
+            return new ISeries[0];
+        }
+
         /// Rotinas Graficos
+        [Obsolete("Usar SeriesV2() - este método usa LiveCharts v0")]
         private LiveCharts.SeriesCollection Series(int tipo=0, List<string> TitulosRemovidos = null )
         {
             LiveCharts.SeriesCollection series =  new LiveCharts.SeriesCollection(); 
@@ -626,6 +637,7 @@ namespace PrjSafraCacauNOVO
         }
 
 
+        // MIGRADO: ConstruaGraficos para LiveChartsCore 2.0
         private void ConstruaGraficos()
         {
             tabControl2.Visible = false;
@@ -634,18 +646,19 @@ namespace PrjSafraCacauNOVO
                 lstGraphicos.Clear();
                 return;
             }
-            
+
             List<string> list = new List<string>();
             foreach (var ano in periodos.PeriodoInfoColecao.ToList().OrderBy(a => a.Inicio))
             {
                 list.Add(ano.Inicio.Year.ToString());
             }
-            
+
+            // MIGRADO: Limpar controles antigos
             foreach (Control otab in tabControl2.Controls)
             {
                 foreach (Control ocontrol in otab.Controls)
                 {
-                    if (ocontrol is LiveCharts.WinForms.CartesianChart)
+                    if (ocontrol is LiveChartsCore.SkiaSharpView.WinForms.CartesianChart)
                     {
                         otab.Controls.Remove(ocontrol);
                     }
@@ -654,26 +667,22 @@ namespace PrjSafraCacauNOVO
             }
             tabControl2.TabPages.Clear();
 
-
+            // MIGRADO: Criar primeiro gráfico (Geral)
             lstGraphicos.Clear();
-            lstGraphicos.Add( new LiveCharts.WinForms.CartesianChart());
-            
+            lstGraphicos.Add(new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart());
+
             tabControl2.Controls.Add(new TabPage("Geral"));
-            tabControl2.Controls[tabControl2.Controls.Count-1].Controls.Add((lstGraphicos[0] as LiveCharts.WinForms.CartesianChart));
-            
-            
+            tabControl2.Controls[tabControl2.Controls.Count-1].Controls.Add(lstGraphicos[0]);
+
             (tabControl2.Controls[tabControl2.Controls.Count - 1] as TabPage).AutoScroll = true;
             ReconstruaGraficos0();
             tabControl2.Controls[tabControl2.Controls.Count - 1].Refresh();
 
-            lstGraphicos.Add(new LiveCharts.WinForms.CartesianChart());
+            // MIGRADO: Criar segundo gráfico (Participação)
+            lstGraphicos.Add(new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart());
             tabControl2.Controls.Add(new TabPage("Participação"));
-            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart));
+            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add(lstGraphicos[1]);
 
-            //if (menuItem_Arroba.Checked)
-            // (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (%)";
-            //else
-            //  (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (%)";
             (tabControl2.Controls[tabControl2.Controls.Count - 1] as TabPage).AutoScroll = true;
 
             ReconstruaGraficos1();
@@ -682,6 +691,7 @@ namespace PrjSafraCacauNOVO
             tabControl2.Visible = true;
         }
 
+        // MIGRADO: ReconstruaGraficos0 para LiveChartsCore 2.0
         private void ReconstruaGraficos0()
         {
             List<string> list = new List<string>();
@@ -690,25 +700,45 @@ namespace PrjSafraCacauNOVO
                 list.Add(ano.Inicio.Year.ToString());
             }
 
-            ClassGraficos.ConstruaGrafico((lstGraphicos[0] as LiveCharts.WinForms.CartesianChart), 0
-                , Series()
-                );
+            // MIGRADO: Usar ClassGraficosV2 com ISeries[]
+            var series = SeriesV2(0);
+            ClassGraficosV2.ConstruaGrafico(lstGraphicos[0], 0, series);
 
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-            if (menuItem_Arroba.Checked)
-                (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (@)";
-            else
-                (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (kgs)";
+            // MIGRADO: Configurar eixos com LiveChartsCore 2.0
+            lstGraphicos[0].XAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Anos",
+                    Labels = list.ToArray(),
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12
+                }
+            };
 
-            LiveCharts.WinForms.CartesianChart chart = (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart);
-            PrjSafraCacauNOVO.ControleLegendas.ControleLegendas ocontrollegenda =
-            chart.Base.ChartLegend as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas;
-            ocontrollegenda.Loaded += Ocontrollegenda_Loaded;
-            ocontrollegenda.PropertyChanged += Ocontrollegenda_PropertyChanged1;
-            // ocontrollegenda.PropertyChanged += Ocontrollegenda_PropertyChanged;
+            // MIGRADO: Título do eixo Y dinâmico (kgs vs @)
+            string yTitle = menuItem_Arroba.Checked ? "Produçao Cacau (@)" : "Produçao Cacau (kgs)";
+            lstGraphicos[0].YAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = yTitle,
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    MinLimit = 0,
+                    Labeler = value => value.ToString("N0")
+                }
+            };
+
+            // NOTA: LiveChartsCore 2.0 não usa controle de legenda personalizado WPF
+            lstGraphicos[0].LegendPosition = LiveChartsCore.Measure.LegendPosition.Right;
         }
 
-        
+        // MIGRADO: ReconstruaGraficos1 para LiveChartsCore 2.0
         private void ReconstruaGraficos1()
         {
             List<string> list = new List<string>();
@@ -716,12 +746,26 @@ namespace PrjSafraCacauNOVO
             {
                 list.Add(ano.Inicio.Year.ToString());
             }
-          
-            /// STACKED tipo = 1
-            ClassGraficos.ConstruaGraficoPercent((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart), 0
-                , Series(1)
-                );
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
+
+            // MIGRADO: Gráfico de percentuais com StackedColumnSeries
+            var series = SeriesV2(1);
+            ClassGraficosV2.ConstruaGraficoPercent(lstGraphicos[1], 1, series);
+
+            // MIGRADO: Configurar eixos
+            lstGraphicos[1].XAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Anos",
+                    Labels = list.ToArray(),
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12
+                }
+            };
+
+            // Eixo Y já configurado pelo ConstruaGraficoPercent
         }
 
         private void Ocontrollegenda_Loaded(object sender, System.Windows.RoutedEventArgs e)
