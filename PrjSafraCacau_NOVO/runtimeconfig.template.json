@@ -1,0 +1,18 @@
+{
+  "configProperties": {
+    "System.Runtime.Loader.UseRidGraph": true,
+    "System.Runtime.Loader.UseAssemblyLoadContext": true
+  },
+  "runtimeOptions": {
+    "tfm": "net8.0",
+    "rollForward": "LatestMinor",
+    "framework": {
+      "name": "Microsoft.NETCore.App",
+      "version": "8.0.0"
+    },
+    "configProperties": {
+      "System.GC.Server": true,
+      "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false
+    }
+  }
+}

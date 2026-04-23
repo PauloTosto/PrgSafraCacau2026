@@ -2,12 +2,14 @@
   <PropertyGroup>
     <TargetFramework>net8.0-windows7.0</TargetFramework>
     <OutputType>WinExe</OutputType>
-    <SignAssembly>true</SignAssembly>
+    <SignAssembly>false</SignAssembly>
     <IsWebBootstrapper>false</IsWebBootstrapper>
-    <ManifestCertificateThumbprint>FCB75487BFD86BFFD5680657619B3545DF45AE72</ManifestCertificateThumbprint>
-    <ManifestKeyFile>PrjSafraCacau1_1_TemporaryKey.pfx</ManifestKeyFile>
-    <GenerateManifests>true</GenerateManifests>
+    <GenerateManifests>false</GenerateManifests>
     <SignManifests>false</SignManifests>
+    <EnableComHosting>true</EnableComHosting>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <UseAppHost>true</UseAppHost>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
     <PublishUrl>S:\ProjetoSafra_2018\Debug\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
@@ -131,16 +133,22 @@
     <PackageReference Include="Microsoft.ML.FastTree" Version="3.0.1" />
     <PackageReference Include="Microsoft.ML.TimeSeries" Version="3.0.1" />
     <PackageReference Include="Microsoft.NETCore.Platforms" Version="7.0.4" />
-    <PackageReference Include="Microsoft.Office.Interop.Excel" Version="15.0.4795.1001" />
+    <PackageReference Include="EPPlus" Version="7.5.2" />
+    <PackageReference Include="Microsoft.Office.Interop.Excel" Version="15.0.4795.1001">
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+    </PackageReference>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Plotly.NET" Version="4.2.0" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
     <PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
+    <PackageReference Include="System.IO.Packaging" Version="8.0.1" />
+    <PackageReference Include="System.Security.AccessControl" Version="4.7.0" />
     <PackageReference Include="System.Security.Cryptography.X509Certificates" Version="4.3.2" />
     <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.421302">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Windows.Compatibility" Version="8.0.3" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="8.0.3" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Class1.cs" />
@@ -159,8 +167,9 @@
     <EmbeddedResource Remove="WinFrmRelatorio.resx" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\AcessoSqlSPLib\AcessoSqlSPLib\AcessoSqlSPLib.csproj" />
-    <ProjectReference Include="..\..\ClassFiltroEdite\ClassFiltroEdite\ClassFiltroEdite.csproj" />
+    <ProjectReference Include="..\AcessoSqlSPLib\AcessoSqlSPLib\AcessoSqlSPLib.csproj" />
+    <ProjectReference Include="..\ClassFiltroEdite\ClassFiltroEdite\ClassFiltroEdite.csproj" />
+    <ProjectReference Include="..\SafraEstatisticaLibSql\SafraEstatisticaLibSql\SafraEstatisticaLibSql\SafraEstatisticaSql.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Servicos\" />

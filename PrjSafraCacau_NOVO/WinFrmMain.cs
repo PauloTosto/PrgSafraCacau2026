@@ -1323,9 +1323,9 @@ namespace PrjSafraCacauNOVO
                 excelMulti.ExcelMestre();
                 // ExcelMestre();
             }
-            catch
+            catch (Exception ex)
             {
-                MessageBox.Show("Erro ao tentar abrir tabela Excel ", "");
+                MessageBox.Show($"Erro ao tentar abrir tabela Excel: {ex.Message}\n\nDetalhes: {ex.ToString()}", "Erro Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
 
             }

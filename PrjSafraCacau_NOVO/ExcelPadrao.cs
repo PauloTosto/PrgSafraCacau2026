@@ -3,17 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Excel = Microsoft.Office.Interop.Excel;
 using System.Data;
 using System.Windows.Forms;
 using System.Data.OleDb;
 using ClassFiltroEdite;
 using PrjSafraCacauNOVO.ExcelApp;
 using AcessoSqlLib;
-//using System.Net.Http;
-//using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using OfficeOpenXml;
+using System.IO;
 
 
 
@@ -31,73 +30,78 @@ namespace PrjSafraCacauNOVO
             if ((lstoSetorProdutoTp == null) || (lstoSetorProdutoTp.Count == 0)) return;
             if ((lstTitPlanilhas == null) || (lstTitPlanilhas.Count == 0)) return;
 
-            System.Windows.Forms.DialogResult result;// = System.Windows.Forms.DialogResult.OK;
+            System.Windows.Forms.DialogResult result;
             SaveFileDialog SaveFileDialog1 = new SaveFileDialog();
             SaveFileDialog1.DefaultExt = "xlsx";
+            SaveFileDialog1.Filter = "Excel Files|*.xlsx";
             SaveFileDialog1.AddExtension = true;
-
             SaveFileDialog1.CheckFileExists = false;
             result = SaveFileDialog1.ShowDialog();
 
 
             if (result == System.Windows.Forms.DialogResult.OK)
             {
-
-
-                Microsoft.Office.Interop.Excel.Application ExcelObj = new Microsoft.Office.Interop.Excel.Application();
-
                 Cursor.Current = Cursors.WaitCursor;
-                if (ExcelObj == null)
-                {
-                    MessageBox.Show("ERROR: EXCEL não pôde ser iniciado!");
-                    Cursor.Current = Cursors.Default;
-                    return;
-                }
 
                 try
                 {
-                    // ExcelObj.Visible = true;
+                    // Configurar licença EPPlus
+                    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
-                    Microsoft.Office.Interop.Excel.Workbook oWorkbook =
-                        ExcelObj.Workbooks.Add(Microsoft.Office.Interop.Excel.XlWBATemplate.xlWBATWorksheet);
-                    Microsoft.Office.Interop.Excel.Sheets sheets = oWorkbook.Worksheets;
-                    int planilha = 1;
-                    List<Microsoft.Office.Interop.Excel._Worksheet> lstWorkSheet = new List<Microsoft.Office.Interop.Excel._Worksheet>();
-                    foreach (MonteGrid omonte in lstoSetorProdutoTp)
+                    using (var package = new ExcelPackage())
                     {
-                        if (planilha != 1)
-                        {
-                            sheets.Add(Type.Missing, sheets.get_Item(sheets.Count), Type.Missing, Type.Missing);
-                        }
-                        //var op = (Microsoft.Office.Interop.Excel.Worksheet)sheets.Add(null,null, planilha,Microsoft.Office.Interop.Excel.XlSheetType);
-                        lstWorkSheet.Add((Microsoft.Office.Interop.Excel.Worksheet)sheets.get_Item(planilha));
-                        lstWorkSheet[lstWorkSheet.Count - 1].Name =  lstTitPlanilhas[planilha - 1].Trim();  //           "Planilha"+planilha.ToString();
-                        planilha++;
-                        omonte.ExportaExcelMulti(lstWorkSheet[lstWorkSheet.Count - 1]);
-                    }
-                    // oWorkbook.SaveAs(SaveFileDialog1.FileName);
-                    // oWorkbook.SaveAs(SaveFileDialog1.FileName,);
-                    lstWorkSheet[0].Activate();
-                    oWorkbook.SaveAs(SaveFileDialog1.FileName, Type.Missing,
-                           Type.Missing, Type.Missing, false, false, Microsoft.Office.Interop.Excel.XlSaveAsAccessMode.xlShared,
-                        Microsoft.Office.Interop.Excel.XlSaveConflictResolution.xlUserResolution, true, Type.Missing, Type.Missing, false);
+                        int planilha = 0;
 
-                    ExcelObj.Quit();
-                    MessageBox.Show("Excel  salvo!");
+                        foreach (MonteGrid omonte in lstoSetorProdutoTp)
+                        {
+                            string sheetName = lstTitPlanilhas[planilha].Trim();
+
+                            // Remover caracteres inválidos do nome da planilha
+                            sheetName = sheetName.Replace("/", "-").Replace("\\", "-")
+                                                 .Replace("*", "").Replace("?", "")
+                                                 .Replace("[", "").Replace("]", "");
+
+                            // Limitar tamanho do nome da planilha (máximo 31 caracteres)
+                            if (sheetName.Length > 31)
+                                sheetName = sheetName.Substring(0, 31);
+
+                            var worksheet = package.Workbook.Worksheets.Add(sheetName);
+                            omonte.ExportaExcelMultiEEPlus(worksheet);
+                            planilha++;
+                        }
+
+                        // Salvar arquivo
+                        File.WriteAllBytes(SaveFileDialog1.FileName, package.GetAsByteArray());
+                    }
+
+                    MessageBox.Show("Excel salvo com sucesso!", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Tentar abrir o arquivo
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = SaveFileDialog1.FileName,
+                            UseShellExecute = true
+                        });
+                    }
+                    catch
+                    {
+                        // Se não conseguir abrir, apenas mostra mensagem
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Erro ao tentar exportar para Excel: {ex.Message}\n\nDetalhes: {ex.ToString()}", "Erro Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
-
-                    if (ExcelObj != null) { ExcelObj.Quit(); }
-
-
                     Cursor.Current = Cursors.Default;
                 }
             }
         }
 
 
-        
     }
 
 
