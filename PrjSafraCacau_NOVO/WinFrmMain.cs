@@ -7,17 +7,21 @@ using System.Linq;
 using System.Windows.Forms;
 using System.IO;
 using AcessoSqlLib;
-using LiveCharts.Wpf;
+// MIGRAÇÃO PARA LIVECHARTCORE 2.0
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
+// COMPATIBILIDADE: Manter imports v0 para método Series() obsoleto
 using LiveCharts;
+using LiveCharts.Wpf;
 
 using PrjSafraCacauNOVO.ExcelApp;
 using PrjSafraCacauNOVO.Models;
 using PrjSafraCacauNOVO.Core;
 using PrjSafraCacauNOVO.Servicos;
-using System.Windows.Forms.Integration;
 using PrjSafraCacauNOVO.Graphics;
 using ClassFiltroEdite;
-using PrjSafraCacauNOVO.ControleLegendas;
 using SafraCacauMLSA;
 //https://lvcharts.net/App/examples/Wpf/start
 
@@ -55,7 +59,9 @@ namespace PrjSafraCacauNOVO
         
         public string SERVIDOR_IP = "Servidor";
 
-        List<ElementHost> lstGraphicos = new List<ElementHost>();
+        // MIGRADO: Mudou de ElementHost (WPF) para CartesianChart (WinForms) direto
+        List<LiveChartsCore.SkiaSharpView.WinForms.CartesianChart> lstGraphicos = 
+            new List<LiveChartsCore.SkiaSharpView.WinForms.CartesianChart>();
 
         Int16 FiltroQuadra = 0;
         public AcessoSqlLib.PreparaTabelas oPrepara;
@@ -72,7 +78,8 @@ namespace PrjSafraCacauNOVO
 
         Dictionary<int, string> Filtros;
 
-        List<CustomSeriesViewModel> SeriesRemovidas;
+        // TEMPORÁRIO: Comentado durante migração (relacionado a ControleLegendas WPF)
+        // List<CustomSeriesViewModel> SeriesRemovidas;
 
 
         // BAckGround do Excel
