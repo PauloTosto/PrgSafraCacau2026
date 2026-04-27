@@ -964,6 +964,8 @@ namespace PrjSafraCacauNOVO
                 dtData2.Value = dtData1.Value;
 
         }
+         // MIGRADO: MenuItem4_Click para LiveChartsCore 2.0
+         // Reescrito para usar atualização completa ao invés de ActualValues (que não existe em v2)
          private void MenuItem4_Click(object sender, EventArgs e)
         {
             if ((sender as System.Windows.Forms.ToolStripMenuItem).Checked == true)
@@ -974,30 +976,22 @@ namespace PrjSafraCacauNOVO
             if (dataSet2.Tables.Count > 1)
             {
                 novoDATAGRIDVIEW.MenuItem4 = (sender as System.Windows.Forms.ToolStripMenuItem);
-                
+
                 novoDATAGRIDVIEW.Reconstrua();
                 this.ptDataGridView1.Refresh();
-                var serieNova = Series();
-                for (int i = 0; i < (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series.Count; i++)
+
+                // MIGRADO: Ao invés de atualizar ActualValues (não existe em v2),
+                // recria as séries completas (mais simples e funcional)
+                if (lstGraphicos.Count > 0)
                 {
-                    int num = (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series[i].ActualValues.Count - 1;
-                    if (num >= 0)
-                    {
-                        (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series[i].ActualValues[num] = serieNova[i].ActualValues[num]; 
-                    }
-                }
-                var serieNovaStacked = Series(1);
-                for (int i = 0; i < (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series.Count; i++)
-                {
-                    int num = (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series[i].ActualValues.Count - 1;
-                    if (num >= 0)
-                    {
-                        (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series[i].ActualValues[num] = serieNovaStacked[i].ActualValues[num];
-                    }
+                    lstGraphicos[0].Series = SeriesV2(0);
+                    lstGraphicos[1].Series = SeriesV2(1);
                 }
             }
         }
 
+
+        // MIGRADO: menuItem_Kilo_Click para LiveChartsCore 2.0
         private void menuItem_Kilo_Click(object sender, EventArgs e)
         {
             if (menuItem_Arroba.Checked)
@@ -1014,15 +1008,30 @@ namespace PrjSafraCacauNOVO
             }
 
             ptDataGridView1.Refresh();
+
+            // MIGRADO: Atualizar gráficos com LiveChartsCore 2.0
             if (lstGraphicos.Count > 0)
             {
-                (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-                (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (kg)";
-                (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series = Series(1);
-                //(lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau ()";
+                lstGraphicos[0].Series = SeriesV2(0);
+                lstGraphicos[0].YAxes = new[]
+                {
+                    new LiveChartsCore.SkiaSharpView.Axis
+                    {
+                        Name = "Produção Cacau (kg)",
+                        NameTextSize = 14,
+                        NamePaint = new SolidColorPaint(SKColors.Black),
+                        LabelsPaint = new SolidColorPaint(SKColors.Black),
+                        TextSize = 12,
+                        MinLimit = 0,
+                        Labeler = value => value.ToString("N0")
+                    }
+                };
+                lstGraphicos[1].Series = SeriesV2(1);
             }
         }
 
+
+        // MIGRADO: menuItem_Arroba_Click para LiveChartsCore 2.0
         private void menuItem_Arroba_Click(object sender, EventArgs e)
         {
             if (menuItem_Kilo.Checked) menuItem_Kilo.Checked = false;
@@ -1040,13 +1049,25 @@ namespace PrjSafraCacauNOVO
                 }
             }
             ptDataGridView1.Refresh();
+
+            // MIGRADO: Atualizar gráficos com LiveChartsCore 2.0
             if (lstGraphicos.Count > 0)
             {
-                (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-                (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (@)";
-                (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series = Series(1);
-               // (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (%)";
-                //(lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Update();
+                lstGraphicos[0].Series = SeriesV2(0);
+                lstGraphicos[0].YAxes = new[]
+                {
+                    new LiveChartsCore.SkiaSharpView.Axis
+                    {
+                        Name = "Produção Cacau (@)",
+                        NameTextSize = 14,
+                        NamePaint = new SolidColorPaint(SKColors.Black),
+                        LabelsPaint = new SolidColorPaint(SKColors.Black),
+                        TextSize = 12,
+                        MinLimit = 0,
+                        Labeler = value => value.ToString("N0")
+                    }
+                };
+                lstGraphicos[1].Series = SeriesV2(1);
             }
         }
         private void rbSelect_CheckedChanged(object sender, EventArgs e)
