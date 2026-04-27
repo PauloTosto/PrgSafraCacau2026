@@ -380,13 +380,176 @@ namespace PrjSafraCacauNOVO
 
         }
 
-        // MIGRADO: Novo método SeriesV2 para LiveChartsCore 2.0 (STUB TEMPORÁRIO)
-        // TODO: Implementar lógica completa nos próximos commits
+        // MIGRADO: Novo método SeriesV2 para LiveChartsCore 2.0 - IMPLEMENTAÇÃO COMPLETA
         private ISeries[] SeriesV2(int tipo = 0, List<string> TitulosRemovidos = null)
         {
-            // STUB: Retorna array vazio por enquanto
-            // Será implementado nos próximos commits (5-6)
-            return new ISeries[0];
+            List<ISeries> seriesList = new List<ISeries>();
+
+            BindingSource oSource = (novoDATAGRIDVIEW.ptDataGridView1.DataSource as BindingSource);
+
+            foreach (DataRowView row in (oSource.DataSource as DataSet).Tables["SETOR_SOMA"].AsDataView())
+            {
+                GraficoModelo omodel = new GraficoModelo
+                {
+                    local = row["DESCRICAO"].ToString()
+                };
+
+                int cod = 0;
+                try
+                {
+                    cod = Convert.ToInt16(row["SETOR"]);
+                }
+                catch (Exception)
+                {
+                }
+
+                string MappingName = "";
+                for (int i = (int)oper; i >= 0; i--)
+                {
+                    if (rbProducao.Checked)
+                    {
+                        if ((MenuItem4.Checked) && (i == 0))
+                            MappingName = "QuantNovo";
+                        else
+                            MappingName = "Quant" + (i + 1).ToString();
+                    }
+                    else
+                    {
+                        if ((MenuItem4.Checked) && (i == 0))
+                            MappingName = "ProdutivNovo";
+                        else
+                            MappingName = "Produtiv" + (i + 1).ToString();
+                    }
+
+                    omodel.quant.Add(Math.Round(Convert.ToDouble(row[MappingName]), 0));
+                }
+
+                bool visibilidade = true;
+                if ((TitulosRemovidos != null) && (TitulosRemovidos.Contains(omodel.local)))
+                     visibilidade = false;
+
+                // MIGRADO: Tipos de série para LiveChartsCore 2.0
+                if (tipo == 0) // line e column (caso só uma)
+                {
+                    if ((int)oper != 0)
+                    {
+                        var lineSeries = new LineSeries<double>
+                        {
+                            Name = omodel.local,
+                            Values = omodel.quant.ToArray(),
+                            Fill = null, // Transparente
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(cod)) { StrokeThickness = 2 },
+                            GeometrySize = 10,
+                            GeometryFill = new SolidColorPaint(SKColors.White),
+                            GeometryStroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(cod)) { StrokeThickness = 2 },
+                            IsVisible = visibilidade
+                        };
+                        seriesList.Add(lineSeries);
+                    }
+                    else
+                    {
+                        var columnSeries = new ColumnSeries<double>
+                        {
+                            Name = omodel.local,
+                            Values = omodel.quant.ToArray(),
+                            Fill = new SolidColorPaint(ClassGraficosV2.CorSetorASK(cod)),
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(cod)) { StrokeThickness = 2 },
+                            IsVisible = visibilidade
+                        };
+                        seriesList.Add(columnSeries);
+                    }
+                }
+                else if (tipo == 1)
+                {
+                    var stackedSeries = new StackedColumnSeries<double>
+                    {
+                        Name = omodel.local,
+                        Values = omodel.quant.ToArray(),
+                        Fill = new SolidColorPaint(ClassGraficosV2.CorSetorASK(cod)),
+                        Stroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(cod)) { StrokeThickness = 2 },
+                        DataLabelsSize = 10,
+                        DataLabelsPaint = new SolidColorPaint(SKColors.Black),
+                        DataLabelsFormatter = (point) => "", // Labels vazios
+                        IsVisible = visibilidade
+                    };
+                    seriesList.Add(stackedSeries);
+                }
+            }
+
+            // MIGRADO: Adicionar série TOTAL/MÉDIA
+            if (tipo == 0)
+            {
+                if (TitulosRemovidos == null)
+                    TitulosRemovidos = new List<string>();
+
+                List<double> total = ColocaTotaisSetorSoma();
+
+                if ((int)oper != 0)
+                {
+                    if (rbProducao.Checked)
+                    {
+                        var totalSeries = new LineSeries<double>
+                        {
+                            Name = "Total",
+                            Values = total.ToArray(),
+                            Fill = null, // Transparente
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(21)) 
+                            { 
+                                StrokeThickness = 2,
+                                PathEffect = new LiveChartsCore.SkiaSharpView.Painting.Effects.DashEffect(new float[] { 2 })
+                            },
+                            GeometrySize = 10,
+                            GeometryFill = new SolidColorPaint(SKColors.White),
+                            GeometryStroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(21)) { StrokeThickness = 2 },
+                            IsVisible = (!TitulosRemovidos.Contains("Total"))
+                        };
+                        seriesList.Add(totalSeries);
+                    }
+                    else // produtividade 
+                    {
+                        var mediaSeries = new LineSeries<double>
+                        {
+                            Name = "Media",
+                            Values = total.ToArray(),
+                            Fill = new SolidColorPaint(new SKColor(255, 0, 0, 32)), // Semi-transparente
+                            Stroke = null, // Transparente
+                            GeometrySize = 10,
+                            GeometryFill = null, // Transparente
+                            IsVisible = (!TitulosRemovidos.Contains("Media"))
+                        };
+                        seriesList.Add(mediaSeries);
+                    }
+                }
+                else
+                {
+                    if (rbProducao.Checked)
+                    {
+                        var totalColumn = new ColumnSeries<double>
+                        {
+                            Name = "Total",
+                            Values = total.ToArray(),
+                            Fill = new SolidColorPaint(ClassGraficosV2.CorSetorASK(21)),
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(21)) { StrokeThickness = 2 },
+                            IsVisible = (!TitulosRemovidos.Contains("Total"))
+                        };
+                        seriesList.Add(totalColumn);
+                    }
+                    else
+                    {
+                        var mediaColumn = new ColumnSeries<double>
+                        {
+                            Name = "Media",
+                            Values = total.ToArray(),
+                            Fill = new SolidColorPaint(ClassGraficosV2.CorSetorASK(21)),
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorSetorSK(21)) { StrokeThickness = 2 },
+                            IsVisible = (!TitulosRemovidos.Contains("Media"))
+                        };
+                        seriesList.Add(mediaColumn);
+                    }
+                }
+            }
+
+            return seriesList.ToArray();
         }
 
         /// Rotinas Graficos
