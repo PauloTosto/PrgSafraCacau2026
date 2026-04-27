@@ -1085,11 +1085,9 @@ namespace PrjSafraCacauNOVO
                     this.ptDataGridView1.Refresh();
                     if (lstGraphicos.Count > 0)
                     {
+                        // MIGRADO: Usar SeriesV2
                         SalvaSeries(0);
-                       // (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-                        (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series = Series(1);
-                       // (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Update();
-
+                        lstGraphicos[1].Series = SeriesV2(1);
                     }
                 }
             }
@@ -1109,14 +1107,12 @@ namespace PrjSafraCacauNOVO
                     novoDATAGRIDVIEW.ModeleTabelas(dataSet2);
                     novoDATAGRIDVIEW.Reconstrua();
                     this.ptDataGridView1.Refresh();
-                    
+
                     if (lstGraphicos.Count > 0)
                     {
+                        // MIGRADO: Usar SeriesV2
                         SalvaSeries(0);
-                        //(lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-                        (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series = Series(1);
-                        //(lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Update();
-
+                        lstGraphicos[1].Series = SeriesV2(1);
                     }
                 }
             }
@@ -1147,6 +1143,8 @@ namespace PrjSafraCacauNOVO
 
                 // Series(0, (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series);
                 //  (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series = Series(1);
+
+                // MIGRADO: Reescrito para LiveChartsCore 2.0
                 SalvaSeries(0);
                 List<string> list = new List<string>();
                 foreach (var ano in periodos.PeriodoInfoColecao.ToList().OrderBy(a => a.Inicio))
@@ -1154,10 +1152,19 @@ namespace PrjSafraCacauNOVO
                     list.Add(ano.Inicio.Year.ToString());
                 }
 
-                ClassGraficos.ConstruaGraficoPercent((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart), 0
-                        , Series(1));
-                (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-            
+                // MIGRADO: Usar ClassGraficosV2 e SeriesV2
+                var series1 = SeriesV2(1);
+                ClassGraficosV2.ConstruaGraficoPercent(lstGraphicos[1], 1, series1);
+                lstGraphicos[1].XAxes = new[]
+                {
+                    new LiveChartsCore.SkiaSharpView.Axis
+                    {
+                        Labels = list.ToArray(),
+                        NamePaint = new SolidColorPaint(SKColors.Black),
+                        TextSize = 12
+                    }
+                };
+
 
             }
         }
@@ -1169,28 +1176,33 @@ namespace PrjSafraCacauNOVO
             if (lstGraphicos.Count > 0)
             {
                // ReconstruaGraficos();
+
+                // MIGRADO: Reescrito para LiveChartsCore 2.0
                 List<string> list = new List<string>();
                 foreach (var ano in periodos.PeriodoInfoColecao.ToList().OrderBy(a => a.Inicio))
                 {
                     list.Add(ano.Inicio.Year.ToString());
                 }
 
-                   
-                //Series(0, (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series);
-                //(lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-                
-
-               
-                ClassGraficos.ConstruaGraficoPercent((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart), 0
-                        , Series(1));
-                (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
+                // MIGRADO: Usar SeriesV2 e ClassGraficosV2
+                var series1 = SeriesV2(1);
+                ClassGraficosV2.ConstruaGraficoPercent(lstGraphicos[1], 1, series1);
+                lstGraphicos[1].XAxes = new[]
+                {
+                    new LiveChartsCore.SkiaSharpView.Axis
+                    {
+                        Labels = list.ToArray(),
+                        NamePaint = new SolidColorPaint(SKColors.Black),
+                        TextSize = 12
+                    }
+                };
             }
         }
 
         private void  SalvaSeries(int i = 0)
         {
            /* LiveCharts.WinForms.CartesianChart chart = (lstGraphicos[i] as LiveCharts.WinForms.CartesianChart);
-           
+
             PrjSafraCacauNOVO.ControleLegendas.ControleLegendas ocontrollegenda =
             chart.Base.ChartLegend as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas;
             List<string> listRemovidos = new List<string>();
@@ -1203,7 +1215,8 @@ namespace PrjSafraCacauNOVO
                 }
             }*/
 
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series(0, null);
+            // MIGRADO: Comentado temporariamente (relacionado a controle WPF)
+            // lstGraphicos[0].Series = SeriesV2(0, null);
 
            /* if ((SeriesRemovidas != null) && (SeriesRemovidas.Count > 0))
             {
@@ -1281,11 +1294,9 @@ namespace PrjSafraCacauNOVO
                     this.ptDataGridView1.Refresh();
                     if (lstGraphicos.Count > 0)
                     {
+                        // MIGRADO: Usar SeriesV2
                         SalvaSeries(0);
-                        //(lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-                        (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series = Series(1);
-                        //(lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Update();
-
+                        lstGraphicos[1].Series = SeriesV2(1);
                     }
 
                 }
@@ -1307,11 +1318,9 @@ namespace PrjSafraCacauNOVO
                     this.ptDataGridView1.Refresh();
                     if (lstGraphicos.Count > 0)
                     {
+                        // MIGRADO: Usar SeriesV2
                         SalvaSeries(0);
-                        //(lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-                        (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Series = Series(1);
-                        //(lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).Update();
-
+                        lstGraphicos[1].Series = SeriesV2(1);
                     }
                 }
             }
