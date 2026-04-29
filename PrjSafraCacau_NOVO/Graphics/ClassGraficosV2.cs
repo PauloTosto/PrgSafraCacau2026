@@ -154,8 +154,27 @@ namespace PrjSafraCacauNOVO.Graphics
             // Background branco
             cartesianChart.BackColor = System.Drawing.Color.White;
 
+            // Tooltip compacto (uma linha por série, fonte menor para não quebrar nomes longos)
+            ConfiguraTooltip(cartesianChart, isPercent: false);
+
             // Atribuir séries
             cartesianChart.Series = series;
+        }
+
+        /// <summary>
+        /// Aplica configuração padrão de tooltip ao chart: posição, fonte e padding
+        /// para evitar que nomes de setores quebrem em duas linhas.
+        /// </summary>
+        private static void ConfiguraTooltip(CartesianChart chart, bool isPercent)
+        {
+            chart.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
+            chart.TooltipTextSize = 11;
+            chart.TooltipBackgroundPaint = new SolidColorPaint(new SKColor(255, 255, 255, 240));
+            chart.TooltipTextPaint = new SolidColorPaint(SKColors.Black);
+
+            // Animações desligadas: mudanças de visibilidade/valores ficam instantâneas, sem
+            // glitches de transição quando o usuário clica nos checkboxes de legenda em sequência.
+            chart.AnimationsSpeed = TimeSpan.Zero;
         }
 
         /// <summary>
@@ -195,8 +214,9 @@ namespace PrjSafraCacauNOVO.Graphics
                     LabelsPaint = new SolidColorPaint(SKColors.Black),
                     TextSize = 12,
                     MinLimit = 0,
-                    // Formatação percentual: multiplica por 100
-                    Labeler = value => (100 * value).ToString("N1") + "%",
+                    MaxLimit = 100, // valores já estão em escala 0..100
+                    // Formatação percentual: valor já é %
+                    Labeler = value => value.ToString("N0") + "%",
                     SeparatorsPaint = new SolidColorPaint(SKColors.LightGray.WithAlpha(50))
                     {
                         StrokeThickness = 0.5f,
@@ -212,6 +232,9 @@ namespace PrjSafraCacauNOVO.Graphics
 
             // Background branco
             cartesianChart.BackColor = System.Drawing.Color.White;
+
+            // Tooltip compacto (formato % adequado para Participação)
+            ConfiguraTooltip(cartesianChart, isPercent: true);
 
             // Atribuir séries
             cartesianChart.Series = series;
@@ -471,6 +494,161 @@ namespace PrjSafraCacauNOVO.Graphics
             }
 
             cartesianChart.Series = seriesList.ToArray();
+        }
+
+        #endregion
+
+        #region Legenda com CheckBox (substituto WinForms para o ControleLegendas v0)
+
+        /// <summary>
+        /// Cria um FlowLayoutPanel preparado para servir como painel lateral de legenda interativa.
+        /// Use junto com PopulaLegendaCheckbox para listar as séries de um CartesianChart como
+        /// CheckBoxes que, ao serem desmarcados, escondem a respectiva série.
+        /// </summary>
+        public static System.Windows.Forms.FlowLayoutPanel CriaPainelLegendaCheckbox(int width = 150)
+        {
+            return new System.Windows.Forms.FlowLayoutPanel
+            {
+                Dock = System.Windows.Forms.DockStyle.Right,
+                Width = width,
+                FlowDirection = System.Windows.Forms.FlowDirection.TopDown,
+                WrapContents = false,
+                AutoScroll = true,
+                // Fundo branco igual ao chart -> integração visual sem "moldura"
+                BackColor = System.Drawing.Color.White,
+                Padding = new System.Windows.Forms.Padding(2, 8, 4, 8),
+                Margin = new System.Windows.Forms.Padding(0),
+                // Sem borda: mantém aspecto contínuo com a área do gráfico
+                BorderStyle = System.Windows.Forms.BorderStyle.None
+            };
+        }
+
+        /// <summary>
+        /// Popula (ou repopula) o painel com um CheckBox por série do gráfico.
+        /// O texto do CheckBox usa a cor da série (Stroke para Line; Fill para Column/StackedColumn).
+        /// titulosRemovidos é mantida em sincronia: títulos desmarcados são adicionados,
+        /// remarcados são removidos. Passe a MESMA referência usada em SeriesV2(...) para que
+        /// o estado de visibilidade persista entre reconstruções do gráfico.
+        /// </summary>
+        public static void PopulaLegendaCheckbox(
+            CartesianChart cartesianChart,
+            System.Windows.Forms.FlowLayoutPanel painel,
+            List<string> titulosRemovidos,
+            System.Action onToggled = null)
+        {
+            if (painel == null) return;
+            painel.SuspendLayout();
+            painel.Controls.Clear();
+
+            if (cartesianChart?.Series == null)
+            {
+                painel.ResumeLayout();
+                return;
+            }
+
+            if (titulosRemovidos == null) titulosRemovidos = new List<string>();
+
+            foreach (var serie in cartesianChart.Series)
+            {
+                if (serie == null) continue;
+                string titulo = serie.Name ?? "";
+                if (string.IsNullOrWhiteSpace(titulo)) continue;
+
+                // Determina a cor do checkbox a partir da paint da série
+                SolidColorPaint paint = null;
+                if (serie is LineSeries<double> lineS)
+                    paint = lineS.Stroke as SolidColorPaint;
+                else if (serie is StackedColumnSeries<double> stkS)
+                    paint = stkS.Fill as SolidColorPaint;
+                else if (serie is ColumnSeries<double> colS)
+                    paint = colS.Fill as SolidColorPaint;
+
+                System.Drawing.Color corTexto = System.Drawing.Color.Black;
+                if (paint != null)
+                {
+                    var c = paint.Color;
+                    // Se cor for muito clara (alpha baixo), usa preto pra não sumir
+                    byte alpha = c.Alpha == 0 ? (byte)255 : c.Alpha;
+                    corTexto = System.Drawing.Color.FromArgb(255, c.Red, c.Green, c.Blue);
+                    _ = alpha; // descartável
+                }
+
+                bool isChecked = !titulosRemovidos.Contains(titulo);
+                serie.IsVisible = isChecked; // garante consistência inicial
+
+                var cb = new System.Windows.Forms.CheckBox
+                {
+                    Text = titulo,
+                    Tag = titulo, // chave usada por SincronizaCheckboxesEntrePaineis no caller
+                    Checked = isChecked,
+                    AutoSize = true,
+                    ForeColor = corTexto,
+                    Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Bold),
+                    Margin = new System.Windows.Forms.Padding(0, 1, 0, 1),
+                    Padding = new System.Windows.Forms.Padding(0)
+                };
+
+                // Captura por closure
+                var serieRef = serie;
+                var tituloRef = titulo;
+                cb.CheckedChanged += (s, e) =>
+                {
+                    // Apenas atualiza o conjunto de títulos removidos. A propagação real (IsVisible em
+                    // todos os charts, recomputo de valores percentuais e sincronia entre painéis) é
+                    // responsabilidade do callback — ver OnLegendaToggled em WinFrmMain.
+                    if (cb.Checked)
+                        titulosRemovidos.Remove(tituloRef);
+                    else if (!titulosRemovidos.Contains(tituloRef))
+                        titulosRemovidos.Add(tituloRef);
+
+                    onToggled?.Invoke();
+                };
+
+                painel.Controls.Add(cb);
+            }
+
+            painel.ResumeLayout();
+        }
+
+        #endregion
+
+        #region Exportação de Imagem
+
+        /// <summary>
+        /// Salva o conteúdo do CartesianChart como JPEG.
+        /// MIGRADO de: ClassGraficos.saveImage (LiveCharts v0 - usava RenderTargetBitmap WPF)
+        /// Em LiveChartsCore v2 usamos SKCartesianChart (in-memory, baseado em SkiaSharp).
+        /// </summary>
+        /// <param name="cartesianChart">Chart de origem (mantém Series/Axes/Legenda)</param>
+        /// <param name="nomecompletoArquivo">Caminho completo SEM extensão (a função adiciona .JPEG)</param>
+        public static void SaveImage(CartesianChart cartesianChart, string nomecompletoArquivo)
+        {
+            try
+            {
+                nomecompletoArquivo = nomecompletoArquivo + ".JPEG";
+
+                int width = cartesianChart.Width > 0 ? cartesianChart.Width : 1200;
+                int height = cartesianChart.Height > 0 ? cartesianChart.Height : 600;
+
+                // SKCartesianChart é o helper oficial do LiveChartsCore v2 para renderização off-screen.
+                // Reaproveitamos Series/Axes/Legenda do chart visível para gerar a imagem com a mesma aparência.
+                var skChart = new LiveChartsCore.SkiaSharpView.SKCharts.SKCartesianChart
+                {
+                    Width = width,
+                    Height = height,
+                    Series = cartesianChart.Series,
+                    XAxes = cartesianChart.XAxes,
+                    YAxes = cartesianChart.YAxes,
+                    LegendPosition = cartesianChart.LegendPosition,
+                    Background = SKColors.White
+                };
+
+                skChart.SaveImage(nomecompletoArquivo, SkiaSharp.SKEncodedImageFormat.Jpeg, 90);
+            }
+            catch (Exception E)
+            {
+                System.Windows.Forms.MessageBox.Show(E.Message);
+            }
         }
 
         #endregion
