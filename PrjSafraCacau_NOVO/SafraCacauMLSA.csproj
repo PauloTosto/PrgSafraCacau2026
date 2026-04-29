@@ -10,9 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
-    <PackageReference Include="LiveCharts" Version="0.9.7" />
-    <PackageReference Include="LiveCharts.WinForms" Version="0.9.7.1" />
-    <PackageReference Include="LiveCharts.Wpf" Version="0.9.7" />
+    <!-- Pacotes LiveCharts v0 removidos. Migração para LiveChartsCore (v2 SkiaSharp) concluída. -->
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WinForms" Version="2.0.1" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.1" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
@@ -53,6 +51,12 @@
     <Compile Remove="WinFrmRelatorio.Designer.cs" />
     <EmbeddedResource Remove="WinFrmPrincipal.resx" />
     <EmbeddedResource Remove="WinFrmRelatorio.resx" />
+    <!-- Migração v2 concluída: arquivos legacy ainda presentes no disco mas excluídos do build.
+         Podem ser deletados fisicamente quando conveniente. -->
+    <Compile Remove="Graphics\ClassGraficos.cs" />
+    <Compile Remove="Graphics\ExemplosInternet.cs" />
+    <Compile Remove="ControleLegendas\ControleLegendas.xaml.cs" />
+    <Page Remove="ControleLegendas\ControleLegendas.xaml" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AcessoSqlSPLib\AcessoSqlSPLib\AcessoSqlSPLib.csproj" />

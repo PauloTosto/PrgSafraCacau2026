@@ -18,79 +18,132 @@ namespace PrjSafraCacauNOVO.Graphics
     /// </summary>
     internal class ClassGraficosV2
     {
-        #region Métodos de Cores (Compatíveis com SkiaSharp)
+        #region Métodos de Cores (paleta SKColor — self-contained, sem dependência de WPF/LiveCharts v0)
 
-        /// <summary>
-        /// Converte System.Windows.Media.Color para SKColor
-        /// </summary>
-        private static SKColor ToSKColor(System.Windows.Media.Color color)
-        {
-            return new SKColor(color.R, color.G, color.B, color.A);
-        }
+        // Cores nomeadas usadas nas paletas. Mantidas inline para não depender de SKColors.Brushes
+        // (algumas cores nomeadas como YellowGreen, BlueViolet, Chocolate não existem em SKColors.X).
+        private static readonly SKColor _Orange       = new SKColor(0xFF, 0xA5, 0x00);
+        private static readonly SKColor _YellowGreen  = new SKColor(0x9A, 0xCD, 0x32);
+        private static readonly SKColor _BlueViolet   = new SKColor(0x8A, 0x2B, 0xE2);
+        private static readonly SKColor _Chocolate    = new SKColor(0xD2, 0x69, 0x1E);
+        private static readonly SKColor _Green        = new SKColor(0x00, 0x80, 0x00);
+        private static readonly SKColor _Red          = new SKColor(0xFF, 0x00, 0x00);
+        private static readonly SKColor _Blue         = new SKColor(0x00, 0x00, 0xFF);
+        private static readonly SKColor _DarkGray40   = new SKColor(0x40, 0x40, 0x40);
+        private static readonly SKColor _DarkBlue     = new SKColor(0x00, 0x00, 0x8B);
+        private static readonly SKColor _Coral        = new SKColor(0xFF, 0x7F, 0x50);
+        private static readonly SKColor _DarkOrange   = new SKColor(0xFF, 0x8C, 0x00);
+        private static readonly SKColor _Cornflower   = new SKColor(0x64, 0x95, 0xED);
+        private static readonly SKColor _Azure        = new SKColor(0xF0, 0xFF, 0xFF);
+        private static readonly SKColor _CadetBlue    = new SKColor(0x5F, 0x9E, 0xA0);
+        private static readonly SKColor _DarkCyan     = new SKColor(0x00, 0x8B, 0x8B);
+        private static readonly SKColor _DarkRed      = new SKColor(0x8B, 0x00, 0x00);
+        private static readonly SKColor _ForestGreen  = new SKColor(0x22, 0x8B, 0x22);
+        private static readonly SKColor _Gold         = new SKColor(0xFF, 0xD7, 0x00);
+        private static readonly SKColor _LightBlue    = new SKColor(0xAD, 0xD8, 0xE6);
+        private static readonly SKColor _LightCoral   = new SKColor(0xF0, 0x80, 0x80);
+        private static readonly SKColor _Gray         = new SKColor(0x80, 0x80, 0x80);
 
-        /// <summary>
-        /// Obtém cor do setor em formato SKColor
-        /// </summary>
+        /// <summary>Cor do setor (versão "forte" — usado em Stroke).</summary>
         public static SKColor CorSetorSK(int cod)
         {
-            var brush = ClassGraficos.CorSetor(cod);
-            if (brush is System.Windows.Media.SolidColorBrush solidBrush)
+            switch (cod)
             {
-                return ToSKColor(solidBrush.Color);
+                case 2: return _Orange;
+                case 3: return _YellowGreen;
+                case 4: return _BlueViolet;
+                case 5: return _Chocolate;
+                case 6: return _Green;
+                case 8: return _Red;
+                case 9: return _Blue;
+                case 21: return _DarkGray40;
+                default: return SKColors.Black;
             }
-            return SKColors.Black;
         }
 
-        /// <summary>
-        /// Obtém cor do estágio em formato SKColor
-        /// </summary>
-        public static SKColor CorEstagioSK(int cod)
-        {
-            var brush = ClassGraficos.CorEstagio(cod);
-            if (brush is System.Windows.Media.SolidColorBrush solidBrush)
-            {
-                return ToSKColor(solidBrush.Color);
-            }
-            return SKColors.Black;
-        }
-
-        /// <summary>
-        /// Obtém cor do estágio A em formato SKColor
-        /// </summary>
-        public static SKColor CorEstagioASK(int cod)
-        {
-            var brush = ClassGraficos.CorEstagioA(cod);
-            if (brush is System.Windows.Media.SolidColorBrush solidBrush)
-            {
-                return ToSKColor(solidBrush.Color);
-            }
-            return SKColors.Black;
-        }
-
-        /// <summary>
-        /// Obtém cor do setor A em formato SKColor
-        /// </summary>
+        /// <summary>Cor do setor com transparência alpha 0x40 (versão "fraca" — usado em Fill).</summary>
         public static SKColor CorSetorASK(int cod)
         {
-            var brush = ClassGraficos.CorSetorA(cod);
-            if (brush is System.Windows.Media.SolidColorBrush solidBrush)
+            switch (cod)
             {
-                return ToSKColor(solidBrush.Color);
+                case 2: return _Orange.WithAlpha(0x40);
+                case 3: return _YellowGreen.WithAlpha(0x40);
+                case 4: return _BlueViolet.WithAlpha(0x40);
+                case 5: return _Chocolate.WithAlpha(0x40);
+                case 6: return _Green.WithAlpha(0x40);
+                case 8: return _Red.WithAlpha(0x40);
+                case 9: return _Blue.WithAlpha(0x40);
+                case 13: return _YellowGreen;
+                case 21: return _DarkGray40.WithAlpha(0x40);
+                default: return SKColors.Black.WithAlpha(0x40);
             }
-            return SKColors.Black;
         }
 
-        /// <summary>
-        /// Obtém cor do tipo de produto em formato SKColor
-        /// </summary>
+        /// <summary>Cor do estágio (versão forte).</summary>
+        public static SKColor CorEstagioSK(int cod)
+        {
+            switch (cod)
+            {
+                case 0: return _DarkBlue;
+                case 1: return _Coral;
+                case 2: return _BlueViolet;
+                case 3: return _YellowGreen;
+                case 4: return _Chocolate;
+                case 5: return _DarkOrange;
+                case 6: return _Green;
+                case 7: return _Cornflower;
+                case 8: return _Red;
+                case 9: return _Blue;
+                case 10: return _DarkGray40;
+                case 11: return _Azure;
+                case 12: return _CadetBlue;
+                case 13: return _DarkCyan;
+                case 14: return _DarkRed;
+                case 15: return _ForestGreen;
+                case 16: return _DarkBlue;
+                case 17: return _Gold;
+                default: return SKColors.Black;
+            }
+        }
+
+        /// <summary>Cor do estágio (versão "A" — alguns índices têm cor mais clara).</summary>
+        public static SKColor CorEstagioASK(int cod)
+        {
+            switch (cod)
+            {
+                case 0: return _LightBlue;
+                case 1: return _LightCoral;
+                case 2: return _BlueViolet;
+                case 3: return _YellowGreen;
+                case 4: return _Chocolate;
+                case 5: return _DarkOrange;
+                case 6: return _Green;
+                case 7: return _Cornflower;
+                case 8: return _Red;
+                case 9: return _Blue;
+                case 10: return _DarkGray40;
+                case 11: return _Azure;
+                case 12: return _CadetBlue;
+                case 13: return _DarkCyan;
+                case 14: return _DarkRed;
+                case 15: return _ForestGreen;
+                case 16: return _DarkBlue;
+                case 17: return _Gold;
+                default: return SKColors.Black;
+            }
+        }
+
+        /// <summary>Cor do tipo de produto (BULK / FINO / DALTON / PO).</summary>
         public static SKColor CorTipoProdSK(string cod)
         {
-            var brush = ClassGraficos.CorTipoProd(cod);
-            if (brush is System.Windows.Media.SolidColorBrush solidBrush)
+            switch (cod)
             {
-                return ToSKColor(solidBrush.Color);
+                case "FINO":   return new SKColor(0x00, 0x00, 0xFF, 0x80);
+                case "BULK":   return new SKColor(0xFF, 0x00, 0x00, 0x80);
+                case "DALTON": return new SKColor(0x00, 0x80, 0x00, 0x80);
+                case "PO":     return _Gray;
+                default:       return SKColors.Black;
             }
-            return SKColors.Black;
         }
 
         #endregion
@@ -157,8 +210,8 @@ namespace PrjSafraCacauNOVO.Graphics
             // Tooltip compacto (uma linha por série, fonte menor para não quebrar nomes longos)
             ConfiguraTooltip(cartesianChart, isPercent: false);
 
-            // Atribuir séries
-            cartesianChart.Series = series;
+            // Atribuir séries (defensivo contra null - caller pode chamar antes de ter dados)
+            cartesianChart.Series = series ?? new ISeries[0];
         }
 
         /// <summary>
@@ -168,8 +221,10 @@ namespace PrjSafraCacauNOVO.Graphics
         private static void ConfiguraTooltip(CartesianChart chart, bool isPercent)
         {
             chart.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
-            chart.TooltipTextSize = 11;
-            chart.TooltipBackgroundPaint = new SolidColorPaint(new SKColor(255, 255, 255, 240));
+            chart.TooltipTextSize = 12;
+            // Fundo opaco (alpha 255) - sem transparência, texto fica muito mais legível
+            // sobre cores fortes do chart. StrokeThickness desenha uma borda fina cinza.
+            chart.TooltipBackgroundPaint = new SolidColorPaint(new SKColor(250, 250, 250, 255));
             chart.TooltipTextPaint = new SolidColorPaint(SKColors.Black);
 
             // Animações desligadas: mudanças de visibilidade/valores ficam instantâneas, sem
@@ -236,8 +291,8 @@ namespace PrjSafraCacauNOVO.Graphics
             // Tooltip compacto (formato % adequado para Participação)
             ConfiguraTooltip(cartesianChart, isPercent: true);
 
-            // Atribuir séries
-            cartesianChart.Series = series;
+            // Atribuir séries (defensivo contra null)
+            cartesianChart.Series = series ?? new ISeries[0];
         }
 
         /// <summary>
@@ -496,6 +551,35 @@ namespace PrjSafraCacauNOVO.Graphics
             cartesianChart.Series = seriesList.ToArray();
         }
 
+        /// <summary>
+        /// Configura um PieChart v2: legenda à direita, tooltip compacto, animações desligadas.
+        /// MIGRADO de: ClassGraficos.ConstruaGraficoPie (LiveCharts v0).
+        /// </summary>
+        public static void ConstruaGraficoPie(
+            LiveChartsCore.SkiaSharpView.WinForms.PieChart pieChart,
+            int ordem,
+            ISeries[] series)
+        {
+            pieChart.Name = "pieChart" + ordem.ToString();
+            pieChart.Dock = System.Windows.Forms.DockStyle.Fill;
+            pieChart.BackColor = System.Drawing.Color.White;
+
+            pieChart.LegendPosition = LiveChartsCore.Measure.LegendPosition.Right;
+            pieChart.LegendTextPaint = new SolidColorPaint(SKColors.Black);
+            pieChart.LegendTextSize = 11;
+
+            // Tooltip enxuto e legível (mesma config dos cartesianos): fundo opaco + texto preto
+            pieChart.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
+            pieChart.TooltipTextSize = 12;
+            pieChart.TooltipBackgroundPaint = new SolidColorPaint(new SKColor(250, 250, 250, 255));
+            pieChart.TooltipTextPaint = new SolidColorPaint(SKColors.Black);
+
+            // Sem animação: evita glitches em refresh rápido
+            pieChart.AnimationsSpeed = TimeSpan.Zero;
+
+            pieChart.Series = series ?? new ISeries[0];
+        }
+
         #endregion
 
         #region Legenda com CheckBox (substituto WinForms para o ControleLegendas v0)
@@ -608,6 +692,40 @@ namespace PrjSafraCacauNOVO.Graphics
             }
 
             painel.ResumeLayout();
+        }
+
+        /// <summary>
+        /// Cria um TableLayoutPanel docked-Fill com 2 colunas: chart à esquerda (Percent 100%)
+        /// e painel de legenda com checkboxes à direita (Absolute, largura do painel).
+        /// Usar TableLayoutPanel evita problemas de overlap que apareciam com Dock=Right + Dock=Fill.
+        /// </summary>
+        public static System.Windows.Forms.TableLayoutPanel BuildLayoutGraficoLegenda(
+            System.Windows.Forms.Control chart,
+            System.Windows.Forms.Control painelLegenda)
+        {
+            var layout = new System.Windows.Forms.TableLayoutPanel
+            {
+                Dock = System.Windows.Forms.DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = new System.Windows.Forms.Padding(0),
+                Padding = new System.Windows.Forms.Padding(0),
+                BackColor = System.Drawing.Color.White
+            };
+            layout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            layout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(
+                System.Windows.Forms.SizeType.Absolute,
+                painelLegenda.Width > 0 ? painelLegenda.Width : 150F));
+            layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+
+            chart.Dock = System.Windows.Forms.DockStyle.Fill;
+            chart.Margin = new System.Windows.Forms.Padding(0);
+            painelLegenda.Dock = System.Windows.Forms.DockStyle.Fill;
+            painelLegenda.Margin = new System.Windows.Forms.Padding(0);
+
+            layout.Controls.Add(chart, 0, 0);
+            layout.Controls.Add(painelLegenda, 1, 0);
+            return layout;
         }
 
         #endregion

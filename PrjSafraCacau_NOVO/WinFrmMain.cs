@@ -12,9 +12,6 @@ using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
-// COMPATIBILIDADE: Manter imports v0 para método Series() obsoleto
-using LiveCharts;
-using LiveCharts.Wpf;
 
 using PrjSafraCacauNOVO.ExcelApp;
 using PrjSafraCacauNOVO.Models;
@@ -93,10 +90,6 @@ namespace PrjSafraCacauNOVO
         DataGridViewPrinter oDataGridViewPrinter;
 
         Dictionary<int, string> Filtros;
-
-        // TEMPORÁRIO: Comentado durante migração (relacionado a ControleLegendas WPF)
-        // List<CustomSeriesViewModel> SeriesRemovidas;
-
 
         // BAckGround do Excel
         // private System.ComponentModel.BackgroundWorker BackgroundWorkerExcel;
@@ -586,212 +579,6 @@ namespace PrjSafraCacauNOVO
             return series.ToArray();
         }
 
-        /// Rotinas Graficos
-        [Obsolete("Usar SeriesV2() - este método usa LiveCharts v0")]
-        private LiveCharts.SeriesCollection Series(int tipo=0, List<string> TitulosRemovidos = null )
-        {
-            LiveCharts.SeriesCollection series =  new LiveCharts.SeriesCollection(); 
-            
-            BindingSource oSource = (novoDATAGRIDVIEW.ptDataGridView1.DataSource as BindingSource);
-            List<double> total = new List<double>();
-            for (int i = (int)oper; i >= 0; i--)
-            {
-                total.Add(0);
-            }
-
-            foreach (DataRowView row in (oSource.DataSource as DataSet).Tables["SETOR_SOMA"].AsDataView() )
-            {
-                GraficoModelo omodel = new GraficoModelo
-                {
-                    local = row["DESCRICAO"].ToString()
-
-                };
-                int cod = 0;
-                try
-                {
-                    cod = Convert.ToInt16(row["SETOR"]);
-                }
-                catch (Exception)
-                {
-                }
-                string MappingName = "";
-
-                for (int i = (int)oper; i >= 0; i--)
-                {
-                    if (rbProducao.Checked)
-                    {
-
-                        if ((MenuItem4.Checked) & (i == 0))
-                            MappingName = "QuantNovo";
-                        else
-                            MappingName = "Quant" + (i + 1).ToString();
-                    }
-                    else
-                    {
-
-                        if ((MenuItem4.Checked) & (i == 0))
-                            MappingName = "ProdutivNovo";
-                        else
-                            MappingName = "Produtiv" + (i + 1).ToString();
-                    }
-                   
-                    omodel.quant.Add(Math.Round(Convert.ToDouble(row[MappingName]), 0));
-                }
-
-                bool visibilidade = true;
-                if ((TitulosRemovidos != null) && (TitulosRemovidos.Contains(omodel.local)))
-                     visibilidade = false;
-                if (tipo == 0) // line e column (caso só uma)
-                {
-                    if ((int)oper != 0)
-                    {
-                        series.Add(new LineSeries()
-                        {
-                            Title = omodel.local,
-                            Values = new ChartValues<double>(omodel.quant),
-                            //Fill = ClassGraficos.CorSetorA(cod),
-                            Fill = System.Windows.Media.Brushes.Transparent,
-                            StrokeThickness = 2,
-                            PointGeometrySize = 10,
-                            PointForeground = System.Windows.Media.Brushes.White,
-                            Stroke = ClassGraficos.CorSetor(cod),
-                            //Fill = ClassGraficos.CorSetorA(cod),
-                            //Visibility = visibilidade ? System.Windows.Visibility.Visible:
-                            //System.Windows.Visibility.Hidden,
-                        });
-                    }
-                    else
-                    {
-                        series.Add(new ColumnSeries()
-                        {
-                            Title = omodel.local,
-                            Values = new ChartValues<double>(omodel.quant),
-                            Fill = ClassGraficos.CorSetorA(cod),
-                            StrokeThickness = 2,
-                            // PointGeometrySize = 10           ,
-                            //PointForeground = System.Windows.Media.Brushes.White              ,
-                            Stroke = ClassGraficos.CorSetor(cod),
-                          //  Visibility = visibilidade ? System.Windows.Visibility.Visible :
-                          //  System.Windows.Visibility.Hidden,
-                        });
-                    }
-
-                }
-                else if (tipo == 1)
-                {
-                    series.Add(new StackedColumnSeries()
-                    {
-                        Title = omodel.local,
-                        Values = new ChartValues<double>(omodel.quant),
-                        Fill = ClassGraficos.CorSetorA(cod),
-                        StrokeThickness = 2,
-                        StackMode = StackMode.Percentage,
-                        DataLabels = true,
-                        
-                        LabelPoint = point => "",
-                       // Visibility = visibilidade ? System.Windows.Visibility.Visible :
-                        //    System.Windows.Visibility.Hidden,
-                        // PointGeometrySize = 10           ,
-                        //PointForeground = System.Windows.Media.Brushes.White              ,
-                        Stroke = ClassGraficos.CorSetor(cod)
-                    });
-                }
-            }
-            
-            if (tipo == 0)
-            {
-                if (TitulosRemovidos == null)
-                    TitulosRemovidos = new List<string>();   
-                total = ColocaTotaisSetorSoma();
-                if ((int)oper != 0)
-                {
-                    if (rbProducao.Checked)
-                    {
-
-                        series.Add(new LineSeries()
-                        {
-                            Title = "Total",
-                            Values = new ChartValues<double>(total),
-                            Fill = System.Windows.Media.Brushes.Transparent,
-                            //Fill = ClassGraficos.CorSetorA(21),
-                            StrokeThickness = 2,
-                            PointGeometrySize = 10,
-                            StrokeDashArray = new System.Windows.Media.DoubleCollection(2),
-                            PointForeground = System.Windows.Media.Brushes.White,
-                            Stroke = ClassGraficos.CorSetor(21),
-                           // Visibility = (!TitulosRemovidos.Contains("Total")) ? System.Windows.Visibility.Visible :
-                           // System.Windows.Visibility.Hidden,
-
-
-                        });
-                    }
-                    else // produtividade 
-                    {
-                         series.Add(new LineSeries()
-                        {
-                            Title = "Media",
-                            Values = new ChartValues<double>(total),
-                            // Fill = System.Windows.Media.Brushes.Transparent,
-                            Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0x20, 0xFF, 0x00, 0x00)),
-                            //Fill = ClassGraficos.CorSetorA(21),
-                            StrokeThickness = 2,
-                            StrokeDashArray = new System.Windows.Media.DoubleCollection(2),
-                            PointGeometrySize = 10,
-                            PointForeground = System.Windows.Media.Brushes.Transparent, // System.Windows.Media.Brushes.White,
-                            Stroke = System.Windows.Media.Brushes.Transparent, //ClassGraficos.CorSetor(21),
-                          //   Visibility =  (!TitulosRemovidos.Contains("Media")) ? System.Windows.Visibility.Visible :
-                          //  System.Windows.Visibility.Hidden,
-                         });
-
-                    }
-
-                }
-                else
-                {
-                    if (rbProducao.Checked)
-                    {
-
-                        series.Add(new ColumnSeries()
-                        {
-                            Title = "Total",
-                            Values = new ChartValues<double>(total),
-                            Fill = ClassGraficos.CorSetorA(21),
-                            StrokeThickness = 2,
-                            // PointGeometrySize = 10           ,
-                            //PointForeground = System.Windows.Media.Brushes.White              ,
-                            Stroke = ClassGraficos.CorSetor(21),
-                           // Visibility = (!TitulosRemovidos.Contains("Total")) ? System.Windows.Visibility.Visible :
-                            //System.Windows.Visibility.Hidden,
-
-                        });
-                    }
-                    else
-                    {
-                        series.Add(new ColumnSeries()
-                        {
-                            
-                            Title = "Media",
-                            Values = new ChartValues<double>(total),
-                            Fill = ClassGraficos.CorSetorA(21),
-                            StrokeThickness = 2,
-                            // PointGeometrySize = 10           ,
-                            //PointForeground = System.Windows.Media.Brushes.White              ,
-                            Stroke = ClassGraficos.CorSetor(21),
-                       //     Visibility = (!TitulosRemovidos.Contains("Media")) ? System.Windows.Visibility.Visible :
-                        //    System.Windows.Visibility.Hidden,
-
-
-
-                        });
-                    }
-                }
-
-            }
-
-            return series;
-        }
-
-
         /// <summary>
         /// MIGRADO v2: calcula os totais por ano considerando apenas setores VISÍVEIS
         /// (i.e., não presentes em titulosRemovidos). Usado pela normalização do stacked %.
@@ -928,7 +715,7 @@ namespace PrjSafraCacauNOVO
             lstPainelLegenda.Add(painel0);
 
             var tabGeral = new TabPage("Geral");
-            tabGeral.Controls.Add(BuildLayoutGraficoLegenda(chart0, painel0));
+            tabGeral.Controls.Add(ClassGraficosV2.BuildLayoutGraficoLegenda(chart0, painel0));
             tabControl2.Controls.Add(tabGeral);
 
             ReconstruaGraficos0();
@@ -946,7 +733,7 @@ namespace PrjSafraCacauNOVO
             lstPainelLegenda.Add(painel1);
 
             var tabParticip = new TabPage("Participação");
-            tabParticip.Controls.Add(BuildLayoutGraficoLegenda(chart1, painel1));
+            tabParticip.Controls.Add(ClassGraficosV2.BuildLayoutGraficoLegenda(chart1, painel1));
             tabControl2.Controls.Add(tabParticip);
 
             ReconstruaGraficos1();
@@ -1011,34 +798,27 @@ namespace PrjSafraCacauNOVO
         }
 
         /// <summary>
-        /// Cria um TableLayoutPanel docked-Fill com 2 colunas:
-        /// coluna 0 = chart (preenche o restante)
-        /// coluna 1 = painel de legenda (largura fixa = painel.Width).
-        /// Usar TableLayoutPanel evita problemas de overlap que apareciam com Dock=Right + Fill.
+        /// Percorre recursivamente os Controls de um container e força Invalidate+Refresh em
+        /// charts SkiaSharp v2 (PieChart/CartesianChart). Necessário porque charts em sub-tabs
+        /// inativas podem não inicializar seu canvas até serem ativadas explicitamente.
         /// </summary>
-        private static TableLayoutPanel BuildLayoutGraficoLegenda(Control chart, Control painelLegenda)
+        private static void ForcaRefreshChartsRecursivo(Control container)
         {
-            var layout = new TableLayoutPanel
+            if (container == null) return;
+            if (container is LiveChartsCore.SkiaSharpView.WinForms.CartesianChart cart)
             {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                RowCount = 1,
-                Margin = new Padding(0),
-                Padding = new Padding(0),
-                BackColor = System.Drawing.Color.White
-            };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, painelLegenda.Width > 0 ? painelLegenda.Width : 150F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            chart.Dock = DockStyle.Fill;
-            chart.Margin = new Padding(0);
-            painelLegenda.Dock = DockStyle.Fill;
-            painelLegenda.Margin = new Padding(0);
-
-            layout.Controls.Add(chart, 0, 0);
-            layout.Controls.Add(painelLegenda, 1, 0);
-            return layout;
+                cart.Invalidate();
+                cart.Refresh();
+                return;
+            }
+            if (container is LiveChartsCore.SkiaSharpView.WinForms.PieChart pie)
+            {
+                pie.Invalidate();
+                pie.Refresh();
+                return;
+            }
+            foreach (Control child in container.Controls)
+                ForcaRefreshChartsRecursivo(child);
         }
 
         // Helper privado: atualiza a Series do gráfico idx e repopula o painel de checkboxes correspondente.
@@ -1250,27 +1030,6 @@ namespace PrjSafraCacauNOVO
             // Eixo Y já configurado pelo ConstruaGraficoPercent
         }
 
-        private void Ocontrollegenda_Loaded(object sender, System.Windows.RoutedEventArgs e)
-        {
-            var legends = (sender as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas).LegendEntries;
-            if (legends != null)
-            {
-                var ultimalegenda = legends.LastOrDefault();
-                if (ultimalegenda != null)
-                {
-                    ultimalegenda.IsVisible = false;
-                }
-            }
-            
-        }
-
-        private void Ocontrollegenda_PropertyChanged(object sender, PropertyChangedEventArgs e)
-        {
-
-        }
-
-
-
         private void dtData2_ValueChanged(object ser, EventArgs e)
         {
             if (dtData2.Value < dtData1.Value)
@@ -1407,24 +1166,6 @@ namespace PrjSafraCacauNOVO
             if (dataSet2.Tables.Count == 0) { return; }
             if (lstGraphicos.Count > 0)
             {
-                //ReconstruaGraficos();
-                /* List<string> list = new List<string>();
-                 foreach (var ano in periodos.PeriodoInfoColecao.ToList().OrderBy(a => a.Inicio))
-                 {
-                     list.Add(ano.Inicio.Year.ToString());
-                 }
-
-                 ClassGraficos.ConstruaGrafico((lstGraphicos[0] as LiveCharts.WinForms.CartesianChart), 0
-                         , Series(0));
-                 (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-
-                 //(lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).Series = Series();
-
-                 ClassGraficos.ConstruaGraficoPercent((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart), 0
-                         , Series(1));
-                 (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-                */
-
                 SalvaSeries(0);
                 List<string> list = new List<string>();
                 foreach (var ano in periodos.PeriodoInfoColecao.ToList().OrderBy(a => a.Inicio))
@@ -1470,84 +1211,12 @@ namespace PrjSafraCacauNOVO
             }
         }
 
-        private void  SalvaSeries(int i = 0)
+        private void SalvaSeries(int i = 0)
         {
-           /* LiveCharts.WinForms.CartesianChart chart = (lstGraphicos[i] as LiveCharts.WinForms.CartesianChart);
-           
-            PrjSafraCacauNOVO.ControleLegendas.ControleLegendas ocontrollegenda =
-            chart.Base.ChartLegend as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas;
-            List<string> listRemovidos = new List<string>();
-            if ((i == 0) || (SeriesRemovidas == null) || (SeriesRemovidas.Count== 0))
-            {
-                SeriesRemovidas = ocontrollegenda.SeriesRemovidas;
-                foreach(var remove in SeriesRemovidas)
-                {
-                    listRemovidos.Add(remove.Title);
-                }
-            }*/
-
-            // MIGRADO v2: usa AtualizaSeriesEPainel para manter painel de legenda em sincronia
+            // MIGRADO v2: AtualizaSeriesEPainel mantém o painel de legenda em sincronia.
+            // O código WPF antigo (ControleLegendas.SeriesRemovidas) foi substituído pela
+            // lista SeriesRemovidasTitulos preenchida diretamente pelos checkboxes.
             AtualizaSeriesEPainel(0, 0);
-
-           /* if ((SeriesRemovidas != null) && (SeriesRemovidas.Count > 0))
-            {
-                LiveCharts.Wpf.Charts.Base.Chart ownerChart = ocontrollegenda.GetOwnerChart();
-
-                 
-
-                // note: value only contains the visible series                
-                // remove all entries which also have been removed from the chart
-                var removedSeries = ocontrollegenda.LegendEntries.Where(x => (!ownerChart.Series.Any(s => s == x.View) 
-                  || listRemovidos.Contains(x.Title) )  ).ToList();
-                foreach (var rs in removedSeries)
-                    ocontrollegenda.LegendEntries.Remove(rs);
-                var value = ocontrollegenda.Series;
-                foreach (var svm in value)
-                {
-                    // add entries which are new                                        
-                    // The  instances are always new, so we have to compare using the title
-                    if (!ocontrollegenda.LegendEntries.Any(x => x.Title == svm.Title))
-                    {
-                        // find the series' UIElement by title
-                        var seriesView = ownerChart.Series.FirstOrDefault(x => x.Title == svm.Title);
-                        ocontrollegenda.LegendEntries.Add(new CustomSeriesViewModel(svm, seriesView));
-                    }
-                }
-            }*/
-           
-
-        }
-
-        private void Ocontrollegenda_PropertyChanged1(object sender, PropertyChangedEventArgs e)
-        {
-           /*if  (e.PropertyName == nameof(Series))
-           {
-                
-                var lstlegend = (sender as ControleLegendas.ControleLegendas).LegendEntries;
-                if ((SeriesRemovidas != null) && (SeriesRemovidas.Count > 0))
-                {
-                    bool alterou = false;
-                     foreach (var oser in lstlegend)
-                    {
-                        string titulo = oser.Title;
-                        foreach (var item in SeriesRemovidas)
-                        {
-                            if (item.Title == titulo)
-                            {
-                                oser.IsVisible = false;
-                                
-                                alterou = true;
-                            }
-                        }
-                    }
-                     if (alterou)
-                    {
-                        var paiChart = (sender as ControleLegendas.ControleLegendas).GetOwnerChart();
-
-                        
-                    }
-                }
-           }*/
         }
 
         private void rbSaf_CheckedChanged(object sender, EventArgs e)
@@ -1771,25 +1440,57 @@ namespace PrjSafraCacauNOVO
                 tabControlGrafic.BackColor = Color.White;
                 pnGrafic.Controls.Add(tabControlGrafic);
 
+                // MIGRADO v2: PieChart e CartesianChart agora sao LiveChartsCore.SkiaSharpView.WinForms.*
+                // (controles WinForms diretos, nao mais ElementHosts WPF). lstGraphicos / lstGraphicos_Outro
+                // ja estao tipados corretamente em ClassProducaoTipo. Sem casts.
+                //
+                // Para cada chart criamos um TableLayoutPanel: chart à esquerda + painel de checkboxes
+                // à direita (mesmo padrão do WinFrmMain). LegendPosition.Hidden no chart, painel WinForms
+                // assume o papel de "legenda interativa" com toggling.
+
+                // ---- Aba "Geral" (Pie) ----
                 tabControlGrafic.TabPages.Add("Geral");
-                novoProducaoTipo.lstGraphicos.Add(new LiveCharts.WinForms.PieChart());
-                
-                ClassGraficos.ConstruaGraficoPie((novoProducaoTipo.lstGraphicos[novoProducaoTipo.lstGraphicos.Count-1] as LiveCharts.WinForms.PieChart), i
-                    , null
-                    );
-                tabControlGrafic.TabPages[tabControlGrafic.TabPages.Count-1].Controls.Add((novoProducaoTipo.lstGraphicos[novoProducaoTipo.lstGraphicos.Count - 1] as LiveCharts.WinForms.PieChart));
-                tabControlGrafic.TabPages[tabControlGrafic.TabPages.Count - 1].AutoScroll = true;
+                var pieChart = new LiveChartsCore.SkiaSharpView.WinForms.PieChart();
+                novoProducaoTipo.lstGraphicos.Add(pieChart);
+                ClassGraficosV2.ConstruaGraficoPie(pieChart, i, null);
+                pieChart.LegendPosition = LiveChartsCore.Measure.LegendPosition.Hidden;
 
+                var painelLegPie = ClassGraficosV2.CriaPainelLegendaCheckbox();
+                var layoutPie = ClassGraficosV2.BuildLayoutGraficoLegenda(pieChart, painelLegPie);
+                tabControlGrafic.TabPages[tabControlGrafic.TabPages.Count - 1].Controls.Add(layoutPie);
 
+                // ---- Aba "Fazendas" (Cartesian Stacked %) ----
                 tabControlGrafic.TabPages.Add("Fazendas");
-                novoProducaoTipo.lstGraphicos_Outro.Add(new LiveCharts.WinForms.CartesianChart());
-                ClassGraficos.ConstruaGrafico((novoProducaoTipo.lstGraphicos_Outro[novoProducaoTipo.lstGraphicos_Outro.Count - 1]
-                       as LiveCharts.WinForms.CartesianChart), i
-                    , null
-                    );
-                tabControlGrafic.TabPages[tabControlGrafic.TabPages.Count - 1].Controls.Add(
-                    (novoProducaoTipo.lstGraphicos_Outro[novoProducaoTipo.lstGraphicos_Outro.Count - 1] as LiveCharts.WinForms.CartesianChart));
-                tabControlGrafic.TabPages[tabControlGrafic.TabPages.Count - 1].AutoScroll = true;
+                var cartChart = new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart();
+                novoProducaoTipo.lstGraphicos_Outro.Add(cartChart);
+                ClassGraficosV2.ConstruaGrafico(cartChart, i, null);
+                cartChart.LegendPosition = LiveChartsCore.Measure.LegendPosition.Hidden;
+
+                var painelLegCart = ClassGraficosV2.CriaPainelLegendaCheckbox();
+                var layoutCart = ClassGraficosV2.BuildLayoutGraficoLegenda(cartChart, painelLegCart);
+                tabControlGrafic.TabPages[tabControlGrafic.TabPages.Count - 1].Controls.Add(layoutCart);
+
+                // Registra os painéis na ClassProducaoTipo para que ela popule os checkboxes
+                // após PrepareSetorProdutoTp atribuir as Series.
+                novoProducaoTipo.RegistraPainelLegenda(i, painelLegPie, painelLegCart);
+
+                // Handler de mudança de sub-tab: re-atribui Series no chart da tab ativada.
+                // Isso força LiveChartsCore v2 a recomputar layout e renderizar — necessário
+                // porque charts em tabs inativas no momento do .Series = ... inicial não
+                // renderizam corretamente quando ficam visíveis depois.
+                int periodoIdx = i; // captura para closure
+                tabControlGrafic.SelectedIndexChanged += (sender, ev) =>
+                {
+                    var tc = sender as TabControl;
+                    if (tc == null) return;
+                    int idxTab = tc.SelectedIndex;
+                    if (idxTab < 0 || idxTab >= tc.TabPages.Count) return;
+
+                    if (idxTab == 0) // Geral (Pie)
+                        novoProducaoTipo.RecomputaSeriesPie(periodoIdx);
+                    else // Fazendas (Cartesian)
+                        novoProducaoTipo.RecomputaSeriesCart(periodoIdx);
+                };
                
 
 
@@ -1805,6 +1506,9 @@ namespace PrjSafraCacauNOVO
             lstwinTipoProduto[lstwinTipoProduto.Count - 1].Show();
             lstwinTipoProduto[lstwinTipoProduto.Count - 1].Activate();
             novoProducaoTipo.lstDGViewSetorProdutoTp[0].Refresh();
+
+            // SEM warm-up agressivo: o re-assign de Series no SelectedIndexChanged dos sub-tabs
+            // força v2 a renderizar quando a tab se torna ativa pela primeira vez. Sem flicker.
         }
 
         private void btnExcel_Click(object sender, EventArgs e)
