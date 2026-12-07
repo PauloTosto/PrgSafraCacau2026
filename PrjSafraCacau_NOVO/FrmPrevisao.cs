@@ -1,10 +1,11 @@
 ﻿using ClassFiltroEdite;
-using LiveCharts.Wpf;
-using LiveCharts;
+// LIVECHARTCORE 2.0 (migração concluída — imports do LiveCharts v0 removidos)
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
 using PrjSafraCacauNOVO.Graphics;
 using PrjSafraCacauNOVO.Models;
-
-
 
 //using Microsoft.Office.Interop.Excel;
 using PrjSafraCacauNOVO.Servicos;
@@ -16,7 +17,6 @@ using System.Linq;
 
 //using System.Windows.Controls;
 using System.Windows.Forms;
-using System.Windows.Forms.Integration;
 using System.Threading.Tasks;
 
 namespace SafraCacauMLSA
@@ -54,8 +54,27 @@ namespace SafraCacauMLSA
         Dictionary<string, double> dicMaxVassouras;
         Dictionary<string, double> dicMaxOutros;
 
-        List<ElementHost> lstGraphicos = new List<ElementHost>();
-        
+        // MIGRADO: Mudou de ElementHost (WPF) para CartesianChart (WinForms) direto
+        List<LiveChartsCore.SkiaSharpView.WinForms.CartesianChart> lstGraphicos = new List<LiveChartsCore.SkiaSharpView.WinForms.CartesianChart>();
+
+        // Painéis laterais com checkboxes da legenda (substitui a legenda interna do v2).
+        // Indices acompanham 1:1 com lstGraphicos.
+        List<System.Windows.Forms.FlowLayoutPanel> lstPainelLegenda = new List<System.Windows.Forms.FlowLayoutPanel>();
+
+        // Lista de títulos de séries que o usuário desmarcou. Compartilhada entre Geral e Participação
+        // (ambos charts mostram os mesmos estágios — desmarcar em um = desmarca no outro).
+        private List<string> SeriesRemovidasTitulos = new List<string>();
+
+        // Flag de re-entrância para evitar loop quando sincronizamos checkboxes entre painéis.
+        private bool _suprimeHandlerLegenda = false;
+
+        // Rastreamento de quais charts ja foram recomputados na primeira ativacao da sub-tab.
+        // Workaround para LiveChartsCore v2: charts cuja Series e atribuida enquanto eles estao
+        // em tab inativa cacheiam estado de layout incorreto e nao renderizam quando ficam visiveis.
+        // Re-atribuir Series na primeira ativacao do usuario forca o re-render.
+        private HashSet<int> chartsRecomputedFP = new HashSet<int>();
+        private bool _tabHandlerAttachedFP = false;
+
         DataGridView dgvDados;
         DataTable dtJunte;
         DataTable dtJunteAbsoluto;
@@ -921,11 +940,12 @@ namespace SafraCacauMLSA
             JuntaAsDuasPesquisas();
             AltereCamposdtJunte();
 
+            // MIGRADO: Limpar gráficos antigos
             foreach (System.Windows.Forms.Control otab in tabControl2.Controls)
             {
                 foreach (System.Windows.Forms.Control ocontrol in otab.Controls)
                 {
-                    if (ocontrol is LiveCharts.WinForms.CartesianChart)
+                    if (ocontrol is LiveChartsCore.SkiaSharpView.WinForms.CartesianChart)
                     {
                         otab.Controls.Remove(ocontrol);
                     }
@@ -933,31 +953,38 @@ namespace SafraCacauMLSA
                 tabControl2.Controls.Remove(otab);
             }
             tabControl2.TabPages.Clear();
-            
 
+            // MIGRADO v2 + checkbox legend: criar charts + painéis laterais via TableLayoutPanel
             lstGraphicos.Clear();
-            lstGraphicos.Add(new LiveCharts.WinForms.CartesianChart());
-            tabControl2.Controls.Add(new TabPage("Geral"));
-            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add((lstGraphicos[0] as LiveCharts.WinForms.CartesianChart));
+            lstPainelLegenda.Clear();
 
+            // ---- Aba "Geral" ----
+            var chart0 = new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart();
+            chart0.LegendPosition = LiveChartsCore.Measure.LegendPosition.Hidden; // legenda agora no painel WinForms
+            lstGraphicos.Add(chart0);
 
-            (tabControl2.Controls[tabControl2.Controls.Count - 1] as TabPage).AutoScroll = true;
-           
+            var painel0 = ClassGraficosV2.CriaPainelLegendaCheckbox();
+            lstPainelLegenda.Add(painel0);
+
+            var tabGeral = new TabPage("Geral");
+            tabGeral.Controls.Add(ClassGraficosV2.BuildLayoutGraficoLegenda(chart0, painel0));
+            tabControl2.Controls.Add(tabGeral);
+
             ReconstruaGraficos0();
+            ClassGraficosV2.PopulaLegendaCheckbox(chart0, painel0, SeriesRemovidasTitulos, OnLegendaToggled);
+            tabGeral.Refresh();
 
+            // ---- Aba "Participação" ----
+            var chart1 = new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart();
+            chart1.LegendPosition = LiveChartsCore.Measure.LegendPosition.Hidden;
+            lstGraphicos.Add(chart1);
 
+            var painel1 = ClassGraficosV2.CriaPainelLegendaCheckbox();
+            lstPainelLegenda.Add(painel1);
 
-            tabControl2.Controls[tabControl2.Controls.Count - 1].Refresh();
-
-            lstGraphicos.Add(new LiveCharts.WinForms.CartesianChart());
-            tabControl2.Controls.Add(new TabPage("Participação"));
-            tabControl2.Controls[tabControl2.Controls.Count - 1].Controls.Add((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart));
-
-            //if (menuItem_Arroba.Checked)
-            // (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (%)";
-            //else
-            //  (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (%)";
-            (tabControl2.Controls[tabControl2.Controls.Count - 1] as TabPage).AutoScroll = true;
+            var tabParticip = new TabPage("Participação");
+            tabParticip.Controls.Add(ClassGraficosV2.BuildLayoutGraficoLegenda(chart1, painel1));
+            tabControl2.Controls.Add(tabParticip);
             
             
             bmDados = new BindingSource();
@@ -1007,91 +1034,254 @@ namespace SafraCacauMLSA
 
             ReconstruaGraficos1();
 
-            
+            // Popular checkbox do painel da Participação (similar ao Geral, agora que Series está atribuído)
+            if (lstGraphicos.Count > 1 && lstPainelLegenda.Count > 1)
+                ClassGraficosV2.PopulaLegendaCheckbox(lstGraphicos[1], lstPainelLegenda[1], SeriesRemovidasTitulos, OnLegendaToggled);
 
 
 
             tabControl2.Controls[tabControl2.Controls.Count - 1].Refresh();
 
+            // FIX v2: Reset do tracking de charts recomputados (nova consulta = chance de tudo)
+            chartsRecomputedFP.Clear();
+
+            // Anexar handler APENAS UMA VEZ (ConstruaGraficos pode ser chamado varias vezes ao
+            // longo da sessao se o usuario fizer novas consultas; ja a SelectedIndexChanged so
+            // queremos uma assinatura).
+            if (!_tabHandlerAttachedFP)
+            {
+                tabControl2.SelectedIndexChanged += TabControl2_RecomputeOnFirstActivation;
+                _tabHandlerAttachedFP = true;
+            }
+
             tabControl2.Visible = true;
         }
 
+        /// <summary>
+        /// Callback chamado quando o usuário marca/desmarca um checkbox no painel de legenda.
+        /// Sincroniza visibilidade das séries em todos os charts, recomputa valores normalizados
+        /// do gráfico de Participação (re-normalização em %), e atualiza o estado dos checkboxes
+        /// nos painéis (caso o usuário tenha clicado em um, o outro reflete).
+        /// </summary>
+        private void OnLegendaToggled()
+        {
+            if (_suprimeHandlerLegenda) return;
+            try
+            {
+                _suprimeHandlerLegenda = true;
+                SincronizaIsVisibleEntreCharts();
+                RecomputaValoresGraficoParticipacao();
+                SincronizaCheckboxesEntrePaineis();
+            }
+            finally
+            {
+                _suprimeHandlerLegenda = false;
+            }
+        }
+
+        private void SincronizaIsVisibleEntreCharts()
+        {
+            foreach (var chart in lstGraphicos)
+            {
+                if (chart?.Series == null) continue;
+                foreach (var serie in chart.Series)
+                {
+                    if (serie == null || string.IsNullOrEmpty(serie.Name)) continue;
+                    serie.IsVisible = !SeriesRemovidasTitulos.Contains(serie.Name);
+                }
+            }
+        }
+
+        private void RecomputaValoresGraficoParticipacao()
+        {
+            if (lstGraphicos.Count <= 1) return;
+            var chart = lstGraphicos[1];
+            if (chart?.Series == null || dtJunte == null) return;
+
+            var totaisVisiveis = CalculaTotaisVisiveisFP(SeriesRemovidasTitulos);
+            var colsRelevantes = dtJunte.Columns.Cast<DataColumn>()
+                .Where(c => {
+                    var nome = c.ColumnName.ToUpper();
+                    return nome != "ESTAGIO" && nome != "NUM" && nome != "PERC" && nome != "FRUTOSPLANTA";
+                }).ToList();
+
+            foreach (var serie in chart.Series.OfType<StackedColumnSeries<double>>())
+            {
+                // Encontrar a row do estágio na tabela
+                var row = dtJunte.AsEnumerable()
+                    .FirstOrDefault(r => (r["ESTAGIO"]?.ToString() ?? "") == serie.Name);
+                if (row == null) continue;
+
+                var newValues = new double[colsRelevantes.Count];
+                for (int i = 0; i < colsRelevantes.Count; i++)
+                {
+                    if (row[colsRelevantes[i].ColumnName] == DBNull.Value) { newValues[i] = 0; continue; }
+                    try
+                    {
+                        double quant = Math.Round(Convert.ToDouble(row[colsRelevantes[i].ColumnName]), 0);
+                        if (i < totaisVisiveis.Count && totaisVisiveis[i] > 0)
+                            newValues[i] = (quant / totaisVisiveis[i]) * 100.0;
+                        else
+                            newValues[i] = 0;
+                    }
+                    catch { newValues[i] = 0; }
+                }
+
+                serie.Values = newValues;
+            }
+        }
+
+        private void SincronizaCheckboxesEntrePaineis()
+        {
+            foreach (var painel in lstPainelLegenda)
+            {
+                if (painel == null) continue;
+                foreach (System.Windows.Forms.Control ctrl in painel.Controls)
+                {
+                    if (!(ctrl is System.Windows.Forms.CheckBox cb)) continue;
+                    string titulo = (cb.Tag as string) ?? cb.Text;
+                    bool deveriaEstarChecked = !SeriesRemovidasTitulos.Contains(titulo);
+                    if (cb.Checked != deveriaEstarChecked)
+                        cb.Checked = deveriaEstarChecked;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Handler de SelectedIndexChanged do tabControl2 (sub-tabs Geral / Participacao / Dados).
+        /// Na PRIMEIRA vez que o usuario ativa cada sub-tab, re-executa a logica de Reconstrua* —
+        /// isso forca LiveChartsCore v2 a recomputar layout e renderizar (workaround para charts
+        /// inicializados em tabs inativas que cacheiam estado errado).
+        /// </summary>
+        private void TabControl2_RecomputeOnFirstActivation(object sender, EventArgs e)
+        {
+            int idx = tabControl2.SelectedIndex;
+            if (idx < 0 || idx >= lstGraphicos.Count) return;
+            if (chartsRecomputedFP.Contains(idx)) return;
+            chartsRecomputedFP.Add(idx);
+
+            try
+            {
+                if (idx == 0)
+                    ReconstruaGraficos0();
+                else if (idx == 1)
+                    ReconstruaGraficos1();
+
+                // Repopular painel de legenda do chart correspondente — closures dos checkboxes
+                // antigos podem apontar para Series substituídas; refresh garante que todos os
+                // checkboxes referenciem as Series atuais.
+                if (idx < lstPainelLegenda.Count && lstPainelLegenda[idx] != null)
+                    ClassGraficosV2.PopulaLegendaCheckbox(
+                        lstGraphicos[idx], lstPainelLegenda[idx], SeriesRemovidasTitulos, OnLegendaToggled);
+
+                lstGraphicos[idx].Invalidate();
+                lstGraphicos[idx].Refresh();
+            }
+            catch { /* defensivo */ }
+        }
+
+        // MIGRADO: ReconstruaGraficos0 para LiveChartsCore 2.0
         private void ReconstruaGraficos0()
         {
             List<string> list = new List<string>();
-            
+
             foreach (var ano in lstDataSet[1].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
             foreach (var ano in lstDataSet[0].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
 
+            // MIGRADO v2: passar SeriesRemovidasTitulos preserva séries desmarcadas
+            var series = SeriesV2(0, SeriesRemovidasTitulos);
+            ClassGraficosV2.ConstruaGrafico(lstGraphicos[0], 0, series);
+            // Legenda interna fica hidden — painel WinForms é a legenda interativa
+            lstGraphicos[0].LegendPosition = LiveChartsCore.Measure.LegendPosition.Hidden;
 
-            
+            // MIGRADO: Configurar eixos com LiveChartsCore 2.0
+            lstGraphicos[0].XAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Datas Coleta",
+                    Labels = list.ToArray(),
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    SeparatorsAtCenter = false,
+                    ForceStepToMin = true,
+                    MinStep = 2.0
+                }
+            };
 
-            ClassGraficos.ConstruaGrafico((lstGraphicos[0] as LiveCharts.WinForms.CartesianChart), 0
-                , Series()
-                );
+            lstGraphicos[0].YAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Frutos Estágios(unid)",
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    MinLimit = 0,
+                    Labeler = value => value.ToString("N0")
+                }
+            };
 
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-            //if (menuItem_Arroba.Checked)
-            // (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Produçao Cacau (@)";
-            // else
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Frutos Estágios(unid)";
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Separator.IsEnabled = true;
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Separator.Step = 2.0;
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].Title = "Datas Coleta";
-            (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart).AxisX[0].SetTitleTop(6);
-
-            LiveCharts.WinForms.CartesianChart chart = (lstGraphicos[0] as LiveCharts.WinForms.CartesianChart);
-            PrjSafraCacauNOVO.ControleLegendas.ControleLegendas ocontrollegenda =
-            chart.Base.ChartLegend as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas;
-            ocontrollegenda.Loaded += Ocontrollegenda_Loaded;
-            //  ocontrollegenda.PropertyChanged += Ocontrollegenda_PropertyChanged1;
-            // ocontrollegenda.PropertyChanged += Ocontrollegenda_PropertyChanged;
         }
 
 
+        // MIGRADO: ReconstruaGraficos1 para LiveChartsCore 2.0
         private void ReconstruaGraficos1()
         {
             List<string> list = new List<string>();
             foreach (var ano in lstDataSet[1].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
             foreach (var ano in lstDataSet[0].Tables[4].AsEnumerable().OrderBy(a => a.Field<DateTime>("dtaColeta1")))
             {
-                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));   //ToString("dd/MM/yyyy")
+                list.Add(ano.Field<DateTime>("dtaColeta1").ToString("dd/MM/yy"));
             }
 
-            /// STACKED tipo = 1
-            ClassGraficos.ConstruaGraficoPercent((lstGraphicos[1] as LiveCharts.WinForms.CartesianChart), 0
-                , Series(1)
-                );
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Labels = list.ToArray();
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Separator.Step = 2;
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisX[0].Title = "Datas Coleta";
-            (lstGraphicos[1] as LiveCharts.WinForms.CartesianChart).AxisY[0].Title = "Frutos Estagios(%)";
+            // MIGRADO v2: idem - preserva séries desmarcadas
+            var series = SeriesV2(1, SeriesRemovidasTitulos);
+            ClassGraficosV2.ConstruaGraficoPercent(lstGraphicos[1], 1, series);
+            lstGraphicos[1].LegendPosition = LiveChartsCore.Measure.LegendPosition.Hidden;
 
-        }
-
-        private void Ocontrollegenda_Loaded(object sender, System.Windows.RoutedEventArgs e)
-        {
-            var legends = (sender as PrjSafraCacauNOVO.ControleLegendas.ControleLegendas).LegendEntries;
-            if (legends != null)
+            // MIGRADO: Configurar eixos
+            lstGraphicos[1].XAxes = new[]
             {
-                var ultimalegenda = legends.LastOrDefault();
-                if (ultimalegenda != null)
+                new LiveChartsCore.SkiaSharpView.Axis
                 {
-                    // ultimalegenda.IsVisible = false;
+                    Name = "Datas Coleta",
+                    Labels = list.ToArray(),
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    MinStep = 2.0
                 }
-            }
+            };
 
+            lstGraphicos[1].YAxes = new[]
+            {
+                new LiveChartsCore.SkiaSharpView.Axis
+                {
+                    Name = "Frutos Estagios(%)",
+                    NameTextSize = 14,
+                    NamePaint = new SolidColorPaint(SKColors.Black),
+                    LabelsPaint = new SolidColorPaint(SKColors.Black),
+                    TextSize = 12,
+                    MinLimit = 0,
+                    // Formatação percentual (multiplica por 100)
+                    Labeler = value => (100 * value).ToString("N1") + "%"
+                }
+            };
         }
-
 
         /// Rotinas Graficos <summary>
         /// Rotinas Graficos
@@ -1103,117 +1293,129 @@ namespace SafraCacauMLSA
         /// <returns></returns>
         /// Rotinas Graficos
 
-        private LiveCharts.SeriesCollection Series(int tipo = 0, List<string> TitulosRemovidos = null)
+        // MIGRADO: Novo método SeriesV2 para LiveChartsCore 2.0
+        // tipo = 0 -> Line/Column (Geral)   |   tipo = 1 -> StackedColumn percentual (Participação)
+        // TitulosRemovidos: lista de estágios desmarcados pelo usuário (definem IsVisible e
+        //   também são excluídos do total de normalização para tipo=1).
+        private ISeries[] SeriesV2(int tipo = 0, List<string> TitulosRemovidos = null)
         {
             int codCor = 0;
-            LiveCharts.SeriesCollection series = new LiveCharts.SeriesCollection();
+            List<ISeries> seriesList = new List<ISeries>();
 
-           // List<double> total = new List<double>();
             int lim = ProduzidoDtaColheitas.Rows.Count;
-           /*( for (int i = 0; i < lim; i++)
-            {
-                total.Add(0);
-            }*/
-            
-           // int tipoJunte = 1;
 
-            DataView oView = ((dgvFrutos.DataSource as BindingSource).DataSource as DataTable).AsDataView();
+            if (dtJunte == null) return seriesList.ToArray();
+            DataView oView = dtJunte.AsDataView();
 
-            Dictionary<string, double> lstmap = new Dictionary<string, double>();
-            oView = dtJunte.AsDataView();
-            
+            // Para tipo=1: pré-calcular totais por coluna considerando apenas estágios visíveis
+            // (escala 0..100, igual ao WinFrmMain). Sem isso o stack não soma 100%.
+            List<double> totaisPorColuna = (tipo == 1) ? CalculaTotaisVisiveisFP(TitulosRemovidos) : null;
+
             foreach (DataRowView row in oView)
             {
-                GraficoModelo omodel = new GraficoModelo
-                {
-                    local = row["ESTAGIO"].ToString()
+                GraficoModelo omodel = new GraficoModelo { local = row["ESTAGIO"].ToString() };
+                int cod = codCor++;
 
-                };
-                int cod = 0;
-                try
-                {
-                    cod = codCor;
-                    codCor++;
-                }
-                catch (Exception)
-                {
-                }
-                string MappingName = "";
-
-
-                //  string MappingName = "";
                 // Para cada coluna desta linha poe o valor na lista
                 foreach (DataColumn col in dtJunte.Columns)
                 {
                     if ((col.ColumnName.ToUpper() != "ESTAGIO") && (col.ColumnName.ToUpper() != "NUM")
-                                              && (col.ColumnName.ToUpper() != "PERC") && (col.ColumnName.ToUpper() != "FRUTOSPLANTA"))
+                                          && (col.ColumnName.ToUpper() != "PERC") && (col.ColumnName.ToUpper() != "FRUTOSPLANTA"))
                     {
-                        if (row[col.ColumnName] ==DBNull.Value) { continue; }
-
+                        if (row[col.ColumnName] == DBNull.Value) { continue; }
                         omodel.quant.Add(Math.Round(Convert.ToDouble(row[col.ColumnName]), 0));
                     }
-
-
                 }
 
+                bool visivel = !(TitulosRemovidos != null && TitulosRemovidos.Contains(omodel.local));
 
-                // if ((TitulosRemovidos != null) && (TitulosRemovidos.Contains(omodel.local)))
-                //   visibilidade = false;
-                if (tipo == 0) // line e column (caso só uma)
+                if (tipo == 0)
                 {
                     if ((lim - 1) != 0)
                     {
-                        series.Add(new LineSeries()
+                        seriesList.Add(new LineSeries<double>
                         {
-                            Title = omodel.local,
-                            Values = new ChartValues<double>(omodel.quant),
-                            //Fill = ClassGraficos.CorSetorA(cod),
-                            Fill = System.Windows.Media.Brushes.Transparent,
-                            StrokeThickness = 2,
-                            PointGeometrySize = 10,
-                            PointForeground = System.Windows.Media.Brushes.White,
-                            Stroke = ClassGraficos.CorEstagio(cod),
-
+                            Name = omodel.local,
+                            Values = omodel.quant.ToArray(),
+                            Fill = null,
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 },
+                            GeometrySize = 10,
+                            GeometryFill = new SolidColorPaint(SKColors.White),
+                            GeometryStroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 },
+                            IsVisible = visivel
                         });
                     }
                     else
                     {
-                        series.Add(new ColumnSeries()
+                        seriesList.Add(new ColumnSeries<double>
                         {
-                            Title = omodel.local,
-                            Values = new ChartValues<double>(omodel.quant),
-                            Fill = ClassGraficos.CorEstagioA(cod),
-                            StrokeThickness = 2,
-                            Stroke = ClassGraficos.CorEstagio(cod),
-
+                            Name = omodel.local,
+                            Values = omodel.quant.ToArray(),
+                            Fill = new SolidColorPaint(ClassGraficosV2.CorEstagioASK(cod)),
+                            Stroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 },
+                            IsVisible = visivel
                         });
-
                     }
-
                 }
                 else if (tipo == 1)
                 {
-                    series.Add(new StackedColumnSeries()
+                    // Normalizar valores como % (0..100) do total VISÍVEL por coluna.
+                    double[] valoresNormalizados = new double[omodel.quant.Count];
+                    for (int i = 0; i < omodel.quant.Count; i++)
                     {
-                        Title = omodel.local,
-                        Values = new ChartValues<double>(omodel.quant),
-                        Fill = ClassGraficos.CorEstagioA(cod),
-                        StrokeThickness = 2,
-                        StackMode = StackMode.Percentage,
-                        DataLabels = true,
+                        if (totaisPorColuna != null && i < totaisPorColuna.Count && totaisPorColuna[i] > 0)
+                            valoresNormalizados[i] = (omodel.quant[i] / totaisPorColuna[i]) * 100.0;
+                        else
+                            valoresNormalizados[i] = 0;
+                    }
 
-                        LabelPoint = point => "",
-                        // Visibility = visibilidade ? System.Windows.Visibility.Visible :
-                        //    System.Windows.Visibility.Hidden,
-                        // PointGeometrySize = 10           ,
-                        //PointForeground = System.Windows.Media.Brushes.White              ,
-                        Stroke = ClassGraficos.CorEstagio(cod)
+                    seriesList.Add(new StackedColumnSeries<double>
+                    {
+                        Name = omodel.local,
+                        Values = valoresNormalizados,
+                        Fill = new SolidColorPaint(ClassGraficosV2.CorEstagioASK(cod)),
+                        Stroke = new SolidColorPaint(ClassGraficosV2.CorEstagioSK(cod)) { StrokeThickness = 2 },
+                        IsVisible = visivel
                     });
                 }
             }
 
-          
-            return series;
+            return seriesList.ToArray();
+        }
+
+        /// <summary>
+        /// Calcula totais por coluna considerando apenas estágios VISÍVEIS (não em titulosRemovidos).
+        /// Usado para normalizar o gráfico de Participação como %.
+        /// </summary>
+        private List<double> CalculaTotaisVisiveisFP(List<string> titulosRemovidos)
+        {
+            List<double> totais = new List<double>();
+            if (dtJunte == null) return totais;
+
+            // Conta colunas relevantes (excluindo metadata)
+            var colsRelevantes = dtJunte.Columns.Cast<DataColumn>()
+                .Where(c => {
+                    var nome = c.ColumnName.ToUpper();
+                    return nome != "ESTAGIO" && nome != "NUM" && nome != "PERC" && nome != "FRUTOSPLANTA";
+                }).ToList();
+
+            for (int i = 0; i < colsRelevantes.Count; i++) totais.Add(0);
+
+            foreach (DataRowView row in dtJunte.AsDataView())
+            {
+                string estagio = row["ESTAGIO"]?.ToString() ?? "";
+                if (titulosRemovidos != null && titulosRemovidos.Contains(estagio))
+                    continue;
+
+                for (int i = 0; i < colsRelevantes.Count; i++)
+                {
+                    if (row[colsRelevantes[i].ColumnName] == DBNull.Value) continue;
+                    try { totais[i] += Math.Round(Convert.ToDouble(row[colsRelevantes[i].ColumnName]), 0); }
+                    catch { }
+                }
+            }
+
+            return totais;
         }
 
         private void JuntaAsDuasPesquisas()

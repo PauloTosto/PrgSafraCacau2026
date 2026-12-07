@@ -75,11 +75,11 @@ namespace PrjSafraCacauNOVO
                 excelMulti.lstoSetorProdutoTp = lstMonteGrid;
                 excelMulti.lstTitPlanilhas = lstTitPlanilhas;
                 excelMulti.ExcelMestre();
-               
+
             }
-            catch
+            catch (Exception ex)
             {
-                MessageBox.Show("Erro ao tentar abrir tabela Excel ", "");
+                MessageBox.Show($"Erro ao tentar abrir tabela Excel: {ex.Message}\n\nDetalhes: {ex.ToString()}", "Erro Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
 
             }

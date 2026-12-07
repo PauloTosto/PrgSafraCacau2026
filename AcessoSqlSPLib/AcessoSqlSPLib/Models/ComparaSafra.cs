@@ -113,6 +113,9 @@ namespace AcessoSqlSPLib.Models
                     orowInc["TotProdVir"] = obj.TotProdVir;
                     orowInc["TotProdVir_Dalton"] = obj.TotProdVir_Dalton;
                     orowInc["TotProdVir_FINO"] = obj.TotProdVir_FINO;
+                    // TIPO1 (cod 31): coluna so existe se a SP 334 ja foi atualizada -> guarda p/ degradar sem quebrar
+                    if (tabelas[pesquisaCount].Columns.Contains("TotProdVir_TIPO1"))
+                        orowInc["TotProdVir_TIPO1"] = obj.TotProdVir_TIPO1;
                     tabelas[pesquisaCount].Rows.Add(orowInc);
                 }
             }
@@ -320,6 +323,7 @@ namespace AcessoSqlSPLib.Models
         public double TotProdVir { get; set; }
         public double TotProdVir_FINO { get; set; }
         public double TotProdVir_Dalton { get; set; }
+        public double TotProdVir_TIPO1 { get; set; }
         public Int16 Filtro { get; set; }
 
         public ProducaoEmCurso() { }
@@ -338,6 +342,8 @@ namespace AcessoSqlSPLib.Models
                     this.TotProdVir_FINO = Convert.ToDouble(dr["TotProdVir_FINO"]);
                 if (!(Convert.IsDBNull(dr["TotProdVir_Dalton"])))
                     this.TotProdVir_Dalton = Convert.ToDouble(dr["TotProdVir_Dalton"]);
+                if (!(Convert.IsDBNull(dr["TotProdVir_TIPO1"])))
+                    this.TotProdVir_TIPO1 = Convert.ToDouble(dr["TotProdVir_TIPO1"]);
                 if (!(Convert.IsDBNull(dr["Filtro"])))
                     this.Filtro = Convert.ToInt16(dr["Filtro"]);
             }
@@ -510,6 +516,8 @@ namespace AcessoSqlSPLib.Models
         public double ProdVir_Fino { get; set; }
 
         public double ProdVir_Dalton { get; set; }
+
+        public double ProdVir_Tipo1 { get; set; }
 
         public double Adultas { get; set; }
     

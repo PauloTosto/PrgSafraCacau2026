@@ -7,6 +7,9 @@ using System.Drawing;
 using System.Data;
 using System.Globalization;
 using System.Security.Permissions;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using System.IO;
 //using ClassConexao;
 
 
@@ -135,6 +138,28 @@ namespace ClassFiltroEdite
 
             return resultado;
 
+        }
+
+        // Novo método para converter formato para EPPlus
+        static public string ConvertToExcelFormat(string format)
+        {
+            if (string.IsNullOrEmpty(format)) return "@";
+
+            // Converter formato brasileiro para formato Excel
+            string excelFormat = format;
+
+            // Substituir separadores
+            excelFormat = excelFormat.Replace(".", ","); // decimal separator
+
+            // Converter formatos comuns
+            if (excelFormat.Contains("#,##0") || excelFormat.Contains("###,##0"))
+                return excelFormat;
+            if (excelFormat.ToLower().Contains("d") || excelFormat.ToLower().Contains("date"))
+                return "dd/mm/yyyy";
+            if (excelFormat.Contains("%"))
+                return "0.00%";
+
+            return excelFormat;
         }
 
 
@@ -1443,12 +1468,231 @@ namespace ClassFiltroEdite
          }*/
 
 
+        public void ExportaExcelMultiEEPlus(ExcelWorksheet oworksheet)
+        {
+
+            if (oDataGridView == null) return;
+
+            try
+            {
+                int linhasinicio = 4;
+
+                int ColumnsCount;
+                if (oDataGridView == null || (ColumnsCount = oDataGridView.Columns.Count) == 0)
+                    throw new Exception("ExportToExcel: Null or empty input table!\n");
+
+                // define linha max
+                int linhasmax = linhasinicio + oDataGridView.Rows.Count;
+                if (ssTotal != null) linhasmax += 1;
+                if (ssTotalGeral != null) linhasmax += 1;
+
+                //titulo
+                int linhas = 1;
+
+                if (TituloExcel != "")
+                {
+                    oworksheet.Cells[linhas, 1].Value = TituloExcel;
+                    oworksheet.Cells[linhas, 1].Style.Font.Bold = true;
+                    oworksheet.Cells[linhas, 1].Style.Font.Size = 14;
+                }
+
+                linhas = linhasinicio;
+
+                // cabeçalho
+                int i = 0;
+                foreach (DataGridViewColumn ocol in oDataGridView.Columns)
+                {
+                    int colIndex = ocol.Index + 1;
+                    oworksheet.Column(colIndex).Width = ocol.Width / 6.0;
+
+                    if ((ocol.ValueType == Type.GetType("System.Decimal")) || (ocol.ValueType == Type.GetType("System.Single"))
+                        || (ocol.ValueType == Type.GetType("System.Int32")) || (ocol.ValueType == Type.GetType("System.Int16")))
+                    {
+                        if (!string.IsNullOrEmpty(ocol.DefaultCellStyle.Format))
+                        {
+                            // Aplicar formato numérico à coluna inteira
+                            for (int row = linhas + 1; row <= linhasmax; row++)
+                            {
+                                oworksheet.Cells[row, colIndex].Style.Numberformat.Format = ConvertToExcelFormat(ocol.DefaultCellStyle.Format);
+                            }
+                        }
+                        // Aplicar alinhamento à direita para colunas numéricas
+                        oworksheet.Column(colIndex).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                    }
+                    oworksheet.Column(colIndex).Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    i++;
+                }
+
+
+                // Cabeçalhos das colunas
+                for (i = 0; i < ColumnsCount; i++)
+                {
+                    oworksheet.Cells[1, i + 1].Value = oDataGridView.Columns[i].HeaderText;
+                    oworksheet.Cells[1, i + 1].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    oworksheet.Cells[1, i + 1].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    oworksheet.Cells[1, i + 1].Style.Font.Bold = true;
+                }
+
+                int primeiralinha = 2;
+
+                // Dados
+                int RowsCount = oDataGridView.Rows.Count;
+
+                for (int j = 0; j < RowsCount; j++)
+                {
+                    for (i = 0; i < ColumnsCount; i++)
+                    {
+                        var cellValue = oDataGridView.Rows[j].Cells[i].Value;
+                        if (cellValue != null && cellValue != DBNull.Value)
+                        {
+                            // Converter valores numéricos adequadamente
+                            if (cellValue is decimal || cellValue is double || cellValue is float ||
+                                cellValue is int || cellValue is long || cellValue is short)
+                            {
+                                oworksheet.Cells[primeiralinha + j, i + 1].Value = Convert.ToDouble(cellValue);
+                            }
+                            else if (cellValue is DateTime)
+                            {
+                                oworksheet.Cells[primeiralinha + j, i + 1].Value = cellValue;
+                            }
+                            else
+                            {
+                                oworksheet.Cells[primeiralinha + j, i + 1].Value = cellValue;
+                            }
+                        }
+                    }
+                }
+
+                linhas = RowsCount + primeiralinha;
+
+                // Totais
+                if (ssTotal != null)
+                {
+                    for (i = 0; i < LinhasCampo.Count; i++)
+                    {
+                        if (LinhasCampo[i].soma)
+                        {
+                            try
+                            {
+                                var totalValue = ssTotal.Items[i].Text;
+                                if (decimal.TryParse(totalValue, out decimal decValue))
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = decValue;
+                                }
+                                else
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = totalValue;
+                                }
+                            }
+                            catch
+                            {
+                                oworksheet.Cells[linhas, i + 1].Value = 0;
+                            }
+                        }
+                        else
+                        {
+                            if (i == 0)
+                            {
+                                oworksheet.Cells[linhas, i + 2].Value = "TOTAIS";
+                            }
+                        }
+                    }
+
+                    // Formatação da linha de totais
+                    var totalRange = oworksheet.Cells[linhas, 1, linhas, ColumnsCount];
+                    totalRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    totalRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    totalRange.Style.Font.Bold = true;
+                }
+
+                // Totais Gerais
+                if (ssTotalGeral != null)
+                {
+                    linhas++;
+
+                    for (i = 0; i < LinhasCampo.Count; i++)
+                    {
+                        if (LinhasCampo[i].soma)
+                        {
+                            try
+                            {
+                                var totalValue = ssTotalGeral.Items[i].Text;
+                                if (decimal.TryParse(totalValue, out decimal decValue))
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = decValue;
+                                }
+                                else
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = totalValue;
+                                }
+                            }
+                            catch
+                            {
+                                oworksheet.Cells[linhas, i + 1].Value = 0;
+                            }
+                        }
+                    }
+
+                    // Formatação da linha de totais gerais
+                    var totalRange = oworksheet.Cells[linhas, 1, linhas, ColumnsCount];
+                    totalRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    totalRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    totalRange.Style.Font.Bold = true;
+                }
+
+                // Totais Extra
+                if (ssTotalExtra != null)
+                {
+                    linhas++;
+
+                    for (i = 0; i < LinhasCampo.Count; i++)
+                    {
+                        if (LinhasCampo[i].soma)
+                        {
+                            try
+                            {
+                                var totalValue = ssTotalExtra.Items[i].Text;
+                                if (decimal.TryParse(totalValue, out decimal decValue))
+                                {
+                                    oworksheet.Cells[linhas, i + 2].Value = decValue;
+                                }
+                                else
+                                {
+                                    oworksheet.Cells[linhas, i + 2].Value = totalValue;
+                                }
+                            }
+                            catch
+                            {
+                                oworksheet.Cells[linhas, i + 2].Value = 0;
+                            }
+                        }
+                    }
+
+                    // Formatação da linha de totais extra
+                    var totalRange = oworksheet.Cells[linhas, 1, linhas, ColumnsCount];
+                    totalRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    totalRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    totalRange.Style.Font.Bold = true;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erro ao tentar exportar para Excel Multi: {ex.Message}\n\nDetalhes: {ex.ToString()}", "Erro Excel",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+
+        }
 
 
 
-
-
-
+        // ===================================================================
+        // MÉTODOS ANTIGOS COMENTADOS - USAVAM Microsoft.Office.Interop.Excel
+        // Foram substituídos por EPPlus
+        // ===================================================================
+#if false
 
         private Microsoft.Office.Interop.Excel.Range Colunas_exc(string colunas, Microsoft.Office.Interop.Excel._Worksheet oworksheet)
         {
@@ -1506,270 +1750,204 @@ namespace ClassFiltroEdite
             if (odatamember == "") return;
             if (odataview == null) return;
 
-            /*Char[] Letras = new Char[21] {'A','B','C','D','E','F','G','H','I','J','K',
-                                  'L','M','N','O','P','Q','R','S','T','U'};*/
-            //  Int16[] Colunas = new Int16[21] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 ,21};
-            System.Windows.Forms.DialogResult result;// = System.Windows.Forms.DialogResult.OK;
+            System.Windows.Forms.DialogResult result;
             SaveFileDialog SaveFileDialog1 = new SaveFileDialog();
-            SaveFileDialog1.DefaultExt = "xls";
+            SaveFileDialog1.DefaultExt = "xlsx";
+            SaveFileDialog1.Filter = "Excel Files|*.xlsx";
             SaveFileDialog1.AddExtension = true;
-
             SaveFileDialog1.CheckFileExists = false;
             result = SaveFileDialog1.ShowDialog();
 
             if (result == System.Windows.Forms.DialogResult.OK)
             {
                 Cursor.Current = Cursors.WaitCursor;
-                Microsoft.Office.Interop.Excel.Application ExcelObj = new Microsoft.Office.Interop.Excel.Application();
 
                 try
                 {
-                    if (ExcelObj == null)
-                    {
-                        MessageBox.Show("ERROR: EXCEL não pôde ser iniciado!");
-                        return;
-                    }
-                    // ExcelObj.Visible = true;
+                    // Configurar licença EPPlus
+                    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
-                    Microsoft.Office.Interop.Excel.Workbook oWorkbook =
-                        ExcelObj.Workbooks.Add(Microsoft.Office.Interop.Excel.XlWBATemplate.xlWBATWorksheet);
-
-                    Microsoft.Office.Interop.Excel.Range Oget_Range;
-                    try
+                    using (var package = new ExcelPackage())
                     {
+                        var worksheet = package.Workbook.Worksheets.Add("Planilha1");
+
                         int linhasinicio = 4;
-                        Microsoft.Office.Interop.Excel.Sheets sheets = oWorkbook.Worksheets;
-
-                        Microsoft.Office.Interop.Excel._Worksheet oworksheet = (Microsoft.Office.Interop.Excel.Worksheet)sheets.get_Item(1);
-
-                        oworksheet.Activate();
-                        oworksheet.Name = "Planilha1";
-
-                        // define linha max
                         int linhasmax = linhasinicio + odataview.Count;
                         if (ssTotal != null) linhasmax += 1;
                         if (ssTotalGeral != null) linhasmax += 1;
 
                         //titulo
                         int linhas = 1;
-                        int numcol = 0;
-                        string linhastr = linhas.ToString();
+                        int numcol = 1;
 
                         if (tituloExcel != "")
-                            oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = tituloExcel;
+                        {
+                            worksheet.Cells[linhas, numcol].Value = tituloExcel;
+                            worksheet.Cells[linhas, numcol].Style.Font.Bold = true;
+                            worksheet.Cells[linhas, numcol].Style.Font.Size = 14;
+                        }
 
-
-                        numcol = 1;
                         linhas = linhasinicio;
-                        linhastr = linhas.ToString();
 
                         // cabeçalho
                         Type tipo = null;
+                        int colIndex = 1;
                         foreach (Campo campo in LinhasCampo)
                         {
-                            Oget_Range = Colunas_exc(Letras[numcol].ToString(), Letras[numcol].ToString(),
-                                                      (linhas + 1), linhasmax, oworksheet);
-                            oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = campo.cabecalho;
-                            Oget_Range.ColumnWidth = campo.tamanho;
-                            if (odataview.Table.Columns.Contains(campo.titulo)) { tipo = odataview.Table.Columns[campo.titulo].DataType; }
-                            if (tipo != null)
-                            {
-                                if ((tipo != Type.GetType("System.String")) && (tipo != Type.GetType("System.Boolean")) && (tipo != Type.GetType("System.DateTime")))
-                                {
-                                    int tam = campo.format.Length > 0 ? campo.format.Length : 5;
-                                    if (tam > Convert.ToInt32(Oget_Range.ColumnWidth))
-                                        Oget_Range.ColumnWidth = tam;
-                                    oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignRight;
-                                }
-                                if ((tipo == Type.GetType("System.DateTime")) && (campo.format != ""))
-                                {
-                                    int tam = campo.format.Length > 0 ? campo.format.Length : 5;
-                                    if (tam > Convert.ToInt32(Oget_Range.ColumnWidth))
-                                        Oget_Range.ColumnWidth = tam;
-                                    oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter;
-                                }
-                            }
-                            else
-                            {
-                                if (campo.format != "")
-                                {
-                                    int tam = campo.format.Length > 0 ? campo.format.Length : 5;
-                                    if (tam > (int) Oget_Range.ColumnWidth)
-                                        Oget_Range.ColumnWidth = tam;
-                                }
-                            }
-                            numcol += 1;
-                        }
+                            worksheet.Cells[linhas, colIndex].Value = campo.cabecalho;
+                            worksheet.Cells[linhas, colIndex].Style.Font.Bold = true;
+                            worksheet.Cells[linhas, colIndex].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            worksheet.Cells[linhas, colIndex].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
 
+                            worksheet.Column(colIndex).Width = campo.tamanho > 0 ? campo.tamanho : 15;
+
+                            if (odataview.Table.Columns.Contains(campo.titulo))
+                            {
+                                tipo = odataview.Table.Columns[campo.titulo].DataType;
+                                if (tipo != null)
+                                {
+                                    if ((tipo != Type.GetType("System.String")) && (tipo != Type.GetType("System.Boolean")) && (tipo != Type.GetType("System.DateTime")))
+                                    {
+                                        worksheet.Cells[linhas, colIndex].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                                    }
+                                    if ((tipo == Type.GetType("System.DateTime")) && (campo.format != ""))
+                                    {
+                                        worksheet.Cells[linhas, colIndex].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                    }
+                                }
+                            }
+                            colIndex++;
+                        }
 
                         linhas += 1;
+
+                        // Dados
                         foreach (DataRowView orow in odataview)
                         {
-                            numcol = 1;
-                            linhastr = linhas.ToString();
+                            colIndex = 1;
                             foreach (Campo campo in LinhasCampo)
                             {
-                                object dado = "";
                                 try
                                 {
-                                    tipo = orow[campo.titulo].GetType();
-                                    if (tipo == Type.GetType("System.DateTime"))
+                                    var value = orow[campo.titulo];
+                                    if (value != null && value != DBNull.Value)
                                     {
-                                        if (campo.format != "")
+                                        tipo = value.GetType();
+                                        if (tipo == Type.GetType("System.DateTime"))
                                         {
-                                            dado = orow[campo.titulo];
-                                            oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).NumberFormat = campo.format;
-                                        }
-                                        else { dado = Convert.ToDateTime(orow[campo.titulo]).ToString("d"); }
-
-                                    }
-                                    else if ((tipo != Type.GetType("System.String")) && (tipo != Type.GetType("System.Boolean"))) // numerico
-                                    {
-                                        if (campo.format != "")
-                                        {
-                                            if (tipo == Type.GetType("System.Decimal") || tipo == Type.GetType("System.Double") || tipo == Type.GetType("System.Single"))
-                                            { dado = orow[campo.titulo]; }
+                                            worksheet.Cells[linhas, colIndex].Value = value;
+                                            if (!string.IsNullOrEmpty(campo.format))
+                                                worksheet.Cells[linhas, colIndex].Style.Numberformat.Format = ConvertToExcelFormat(campo.format);
                                             else
-                                            { dado = orow[campo.titulo]; }
+                                                worksheet.Cells[linhas, colIndex].Style.Numberformat.Format = "dd/mm/yyyy";
                                         }
-                                        else { dado = orow[campo.titulo]; }
-                                        oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).NumberFormat = campo.format;
-                                        oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignRight;
+                                        else if ((tipo != Type.GetType("System.String")) && (tipo != Type.GetType("System.Boolean")))
+                                        {
+                                            worksheet.Cells[linhas, colIndex].Value = Convert.ToDouble(value);
+                                            if (!string.IsNullOrEmpty(campo.format))
+                                                worksheet.Cells[linhas, colIndex].Style.Numberformat.Format = ConvertToExcelFormat(campo.format);
+                                            worksheet.Cells[linhas, colIndex].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                                        }
+                                        else
+                                        {
+                                            worksheet.Cells[linhas, colIndex].Value = value.ToString();
+                                        }
                                     }
-                                    else
-                                        dado = orow[campo.titulo].ToString();
                                 }
-                                catch
-                                { }
+                                catch { }
 
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = dado;
-                                numcol += 1;
+                                colIndex++;
                             }
-                            linhas += 1;
+                            linhas++;
                         }
+
+                        // Totais
                         if (ssTotal != null)
                         {
-                            numcol = 1;
-                            linhastr = linhas.ToString();
+                            colIndex = 1;
                             foreach (Campo campo in LinhasCampo)
                             {
-                                if (numcol == 1) oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = "TOTAIS";
-                                if (!campo.soma) { numcol += 1; continue; }
-                                object dado = campo.total;
-                                if (campo.format != "")
+                                if (colIndex == 1)
                                 {
-                                    oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).NumberFormat = campo.format;
+                                    worksheet.Cells[linhas, colIndex].Value = "TOTAIS";
+                                    worksheet.Cells[linhas, colIndex].Style.Font.Bold = true;
                                 }
-
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = dado;
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignRight;
-                                numcol += 1;
+                                if (campo.soma)
+                                {
+                                    worksheet.Cells[linhas, colIndex].Value = campo.total;
+                                    if (!string.IsNullOrEmpty(campo.format))
+                                        worksheet.Cells[linhas, colIndex].Style.Numberformat.Format = ConvertToExcelFormat(campo.format);
+                                    worksheet.Cells[linhas, colIndex].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                                    worksheet.Cells[linhas, colIndex].Style.Font.Bold = true;
+                                }
+                                colIndex++;
                             }
-                            linhas += 1;
+                            linhas++;
                         }
+
+                        // Totais Gerais
                         if (ssTotalGeral != null)
                         {
-                            numcol = 1;
-                            linhastr = linhas.ToString();
+                            colIndex = 1;
                             foreach (Campo campo in LinhasCampo)
                             {
-                                if (numcol == 1) oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = "TOT.GERAL";
-                                if (!campo.soma) { numcol += 1; continue; }
-                                object dado = campo.totalgeral;
-                                if (campo.format != "")
+                                if (colIndex == 1)
                                 {
-                                    oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).NumberFormat = campo.format;
+                                    worksheet.Cells[linhas, colIndex].Value = "TOT.GERAL";
+                                    worksheet.Cells[linhas, colIndex].Style.Font.Bold = true;
                                 }
-
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = dado;
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).HorizontalAlignment = HorizontalAlignment.Right;
-                                numcol += 1;
-
+                                if (campo.soma)
+                                {
+                                    worksheet.Cells[linhas, colIndex].Value = campo.totalgeral;
+                                    if (!string.IsNullOrEmpty(campo.format))
+                                        worksheet.Cells[linhas, colIndex].Style.Numberformat.Format = ConvertToExcelFormat(campo.format);
+                                    worksheet.Cells[linhas, colIndex].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                                    worksheet.Cells[linhas, colIndex].Style.Font.Bold = true;
+                                }
+                                colIndex++;
                             }
-                            linhas += 1;
+                            linhas++;
                         }
 
+                        // Aplicar bordas
+                        var dataRange = worksheet.Cells[linhasinicio, 1, linhasmax, LinhasCampo.Count];
+                        dataRange.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                        dataRange.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                        dataRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                        dataRange.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
 
-                        /*if (sbTotalExtra != null)
-                        {
-                            numcol = 1;
-                            linhastr = linhas.ToString();
-                            foreach (StatusBarPanel panel in sbTotalExtra.Items)
-                            {
-                                object campo = "";
-                                try
-                                {
-                                    campo = (object)panel.Text;
-                                }
-                                catch
-                                { }
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = campo;
-                                numcol += 1;
-                            }
-
-                        }*/
-
-                        linhas = linhasinicio;
-                        numcol = 1;
-                        Oget_Range = Colunas_exc(Letras[numcol].ToString(), Letras[numcol + (LinhasCampo.Count - 1)].ToString(),
-                             linhas, linhasmax, oworksheet);
-                        Oget_Range.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous;
-                        oWorkbook.SaveAs(SaveFileDialog1.FileName, Microsoft.Office.Interop.Excel.XlFileFormat.xlWorkbookNormal,
-                      "", "", false, false, Microsoft.Office.Interop.Excel.XlSaveAsAccessMode.xlShared,
-                       Microsoft.Office.Interop.Excel.XlSaveConflictResolution.xlUserResolution, true, "", "", false);
-
+                        // Salvar arquivo
+                        File.WriteAllBytes(SaveFileDialog1.FileName, package.GetAsByteArray());
                     }
-                    catch (Exception E)
-                    {
-                        MessageBox.Show("Erro ao tentar abrir tabela Excel ", "",
-                        MessageBoxButtons.OKCancel, MessageBoxIcon.Asterisk);
-                        return;
-                    }
+
+                    MessageBox.Show("Excel " + SaveFileDialog1.FileName + " Gravado Ok");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Erro ao tentar abrir tabela Excel: {ex.Message}\n\nDetalhes: {ex.ToString()}", "Erro Excel",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
                 finally
                 {
-                    //oWor;
-                    if (ExcelObj != null)
-                    {
-                        ExcelObj.Quit();
-                        MessageBox.Show("Excel " + SaveFileDialog1.FileName + " Gravado Ok");
-                    }
-
                     Cursor.Current = Cursors.Default;
                 }
             }
         }
 
 
-        public void ExportaExcelMulti(Microsoft.Office.Interop.Excel._Worksheet oworksheet)
+        public void ExportaExcelMulti(ExcelWorksheet oworksheet)
         {
 
             if (oDataGridView == null) return;
 
-            string[] Letras = new string[52] {"A","B","C","D","E","F","G","H","I","J","K","L","M"
-                                         ,"N","O","P","Q","R","S","T","U", "V","W","X","Y","Z"
-                                        ,"AA","AB","AC","AD","AE","AF","AG","AH","AI","AJ","AK",
-                                         "AL","AM","AN","AO","AP","AQ","AR","AS","AT","AU", "AV","AW","AX","AY","AZ"};
-
-
-
-
-            //Microsoft.Office.Interop.Excel.Range Oget_Range;
             try
             {
                 int linhasinicio = 4;
 
-                oworksheet.Activate();
-
-
-
-
                 int ColumnsCount;
                 if (oDataGridView == null || (ColumnsCount = oDataGridView.Columns.Count) == 0)
                     throw new Exception("ExportToExcel: Null or empty input table!\n");
-
-
-
 
                 // define linha max
                 int linhasmax = linhasinicio + oDataGridView.Rows.Count;
@@ -1778,188 +1956,198 @@ namespace ClassFiltroEdite
 
                 //titulo
                 int linhas = 1;
-                int numcol = 0;
-                string linhastr = linhas.ToString();
 
                 if (TituloExcel != "")
-                    oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = TituloExcel;
+                {
+                    oworksheet.Cells[linhas, 1].Value = TituloExcel;
+                    oworksheet.Cells[linhas, 1].Style.Font.Bold = true;
+                    oworksheet.Cells[linhas, 1].Style.Font.Size = 14;
+                }
 
-
-                numcol = 1;
                 linhas = linhasinicio;
-                linhastr = linhas.ToString();
 
                 // cabeçalho
                 int i = 0;
                 foreach (DataGridViewColumn ocol in oDataGridView.Columns)
                 {
-                    string nomecol = Letras[ocol.Index] + ":" + Letras[ocol.Index];
-                    oworksheet.Range[nomecol].ColumnWidth = ocol.Width/6;
-                    
+                    int colIndex = ocol.Index + 1;
+                    oworksheet.Column(colIndex).Width = ocol.Width / 6.0;
+
                     if ((ocol.ValueType == Type.GetType("System.Decimal")) || (ocol.ValueType == Type.GetType("System.Single"))
                         || (ocol.ValueType == Type.GetType("System.Int32")) || (ocol.ValueType == Type.GetType("System.Int16")))
                     {
-                        oworksheet.Range[nomecol].NumberFormat = ocol.DefaultCellStyle.Format; // reformate
-                        oworksheet.Range[nomecol].HorizontalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignRight;
+                        if (!string.IsNullOrEmpty(ocol.DefaultCellStyle.Format))
+                        {
+                            // Aplicar formato numérico à coluna inteira
+                            for (int row = linhas + 1; row <= linhasmax; row++)
+                            {
+                                oworksheet.Cells[row, colIndex].Style.Numberformat.Format = ConvertToExcelFormat(ocol.DefaultCellStyle.Format);
+                            }
+                        }
+                        // Aplicar alinhamento à direita para colunas numéricas
+                        oworksheet.Column(colIndex).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
                     }
-                    oworksheet.Range[nomecol].VerticalAlignment = Microsoft.Office.Interop.Excel.XlHAlign.xlHAlignCenter;
+                    oworksheet.Column(colIndex).Style.VerticalAlignment = ExcelVerticalAlignment.Center;
                     i++;
-                    // Worksheet.Columns[nomecol].
                 }
 
 
-                // outro Formato de cabecalo
-                object[] Header = new object[ColumnsCount];
-
-                // column headings               
+                // Cabeçalhos das colunas
                 for (i = 0; i < ColumnsCount; i++)
-                    Header[i] = oDataGridView.Columns[i].HeaderText;
-
-                Microsoft.Office.Interop.Excel.Range HeaderRange =
-                    oworksheet.get_Range((Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[1, 1]),
-                                   (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[1, ColumnsCount]));
-                HeaderRange.Value = Header;
-                HeaderRange.Interior.Color = System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.LightGray);
-                HeaderRange.Font.Bold = true;
+                {
+                    oworksheet.Cells[1, i + 1].Value = oDataGridView.Columns[i].HeaderText;
+                    oworksheet.Cells[1, i + 1].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    oworksheet.Cells[1, i + 1].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    oworksheet.Cells[1, i + 1].Style.Font.Bold = true;
+                }
 
                 int primeiralinha = 2;
 
-                // linhas = 2;
-                // DataCells
+                // Dados
                 int RowsCount = oDataGridView.Rows.Count;
-                object[,] Cells = new object[RowsCount, ColumnsCount];
 
                 for (int j = 0; j < RowsCount; j++)
+                {
                     for (i = 0; i < ColumnsCount; i++)
-                        Cells[j, i] = oDataGridView.Rows[j].Cells[i].Value;
-                try
-                {
-                    oworksheet.get_Range(
-                        (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[primeiralinha, 1]),
-                        (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[RowsCount + 1, ColumnsCount])).Value = Cells;
+                    {
+                        var cellValue = oDataGridView.Rows[j].Cells[i].Value;
+                        if (cellValue != null && cellValue != DBNull.Value)
+                        {
+                            // Converter valores numéricos adequadamente
+                            if (cellValue is decimal || cellValue is double || cellValue is float || 
+                                cellValue is int || cellValue is long || cellValue is short)
+                            {
+                                oworksheet.Cells[primeiralinha + j, i + 1].Value = Convert.ToDouble(cellValue);
+                            }
+                            else if (cellValue is DateTime)
+                            {
+                                oworksheet.Cells[primeiralinha + j, i + 1].Value = cellValue;
+                            }
+                            else
+                            {
+                                oworksheet.Cells[primeiralinha + j, i + 1].Value = cellValue;
+                            }
+                        }
+                    }
                 }
-                catch
-                {
 
-                }
-
-                // repetir as configurações de fonte do DataGridView
-                //System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.Red)
-                /*  object[,] CellsFont = new object[RowsCount, ColumnsCount];
-
-                  for (int j = 0; j < RowsCount; j++)
-                      for (i = 0; i < ColumnsCount; i++)
-                          CellsFont[j, i] = oDataGridView.Rows[j].Cells[i].;
-                  try
-                  {
-                      oworksheet.get_Range(
-                          (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[primeiralinha, 1]),
-                          (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[RowsCount + 1, ColumnsCount])).Font.Color = CellsFont;
-                  }
-                  catch
-                  {
-
-                  }
-                  */
                 linhas = RowsCount + primeiralinha;
 
+                // Totais
                 if (ssTotal != null)
                 {
-
-                    object[] SbTotal = new object[ColumnsCount];
                     for (i = 0; i < LinhasCampo.Count; i++)
                     {
                         if (LinhasCampo[i].soma)
                         {
                             try
                             {
-                                SbTotal[i] = Convert.ToDecimal(ssTotal.Items[i].Text);
-                            }
-                            catch
-                            { SbTotal[i] = 0; }
-                        }
-                        else
-                        {
-                            if (i == 0) { SbTotal[i+1] = "TOTAIS"; }
-                            else { SbTotal[i] = ""; }
-                        }
-
-                    }
-                    Microsoft.Office.Interop.Excel.Range SbTotalRange =
-                        oworksheet.get_Range((Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[linhas, 1]),
-                                       (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[linhas, ColumnsCount]));
-                    SbTotalRange.Value = SbTotal;
-                    SbTotalRange.Interior.Color = System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.LightGray);
-                    SbTotalRange.Font.Bold = true;
-                }
-
-                if (ssTotalGeral != null)
-                {
-
-                    linhas++;
-                    object[] SbTotal = new object[ColumnsCount];
-                    for (i = 0; i < LinhasCampo.Count; i++)
-                    {
-                        if (LinhasCampo[i].soma)
-                        {
-                            try
-                            {
-                                SbTotal[i] = Convert.ToDecimal(ssTotalGeral.Items[i].Text);
+                                var totalValue = ssTotal.Items[i].Text;
+                                if (decimal.TryParse(totalValue, out decimal decValue))
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = decValue;
+                                }
+                                else
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = totalValue;
+                                }
                             }
                             catch
                             { 
-                                SbTotal[i] = 0; 
+                                oworksheet.Cells[linhas, i + 1].Value = 0; 
+                            }
+                        }
+                        else
+                        {
+                            if (i == 0)
+                            {
+                                oworksheet.Cells[linhas, i + 2].Value = "TOTAIS";
                             }
                         }
                     }
-                    Microsoft.Office.Interop.Excel.Range SbTotalRange =
-                        oworksheet.get_Range((Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[linhas, 1]),
-                                       (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[linhas, ColumnsCount]));
-                    SbTotalRange.Value = SbTotal;
-                    SbTotalRange.Interior.Color = System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.LightGray);
-                    SbTotalRange.Font.Bold = true;
+
+                    // Formatação da linha de totais
+                    var totalRange = oworksheet.Cells[linhas, 1, linhas, ColumnsCount];
+                    totalRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    totalRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    totalRange.Style.Font.Bold = true;
                 }
-                if (ssTotalExtra != null)
+
+                // Totais Gerais
+                if (ssTotalGeral != null)
                 {
                     linhas++;
-                    object[] SbTotal = new object[ColumnsCount+1];
+
                     for (i = 0; i < LinhasCampo.Count; i++)
                     {
                         if (LinhasCampo[i].soma)
                         {
                             try
                             {
-                                SbTotal[i+1] = Convert.ToDecimal(ssTotalExtra.Items[i].Text);
+                                var totalValue = ssTotalGeral.Items[i].Text;
+                                if (decimal.TryParse(totalValue, out decimal decValue))
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = decValue;
+                                }
+                                else
+                                {
+                                    oworksheet.Cells[linhas, i + 1].Value = totalValue;
+                                }
                             }
                             catch
-                            { SbTotal[i+1] = 0; }
+                            { 
+                                oworksheet.Cells[linhas, i + 1].Value = 0; 
+                            }
                         }
                     }
-                    Microsoft.Office.Interop.Excel.Range SbTotalRange =
-                        oworksheet.get_Range((Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[linhas, 1]),
-                                       (Microsoft.Office.Interop.Excel.Range)(oworksheet.Cells[linhas, ColumnsCount]));
-                    SbTotalRange.Value = SbTotal;
-                    SbTotalRange.Interior.Color = System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.LightGray);
-                    SbTotalRange.Font.Bold = true;
 
+                    // Formatação da linha de totais gerais
+                    var totalRange = oworksheet.Cells[linhas, 1, linhas, ColumnsCount];
+                    totalRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    totalRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    totalRange.Style.Font.Bold = true;
                 }
 
-                // bordas
-                // linhas = linhasinicio;
-                // numcol = 1;
-                // Oget_Range = Colunas_exc(Letras[numcol].ToString(), Letras[numcol + (LinhasCampo.Count - 1)].ToString(),
-                //  linhas, linhasmax, oworksheet);
-                // Oget_Range.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous;
+                // Totais Extra
+                if (ssTotalExtra != null)
+                {
+                    linhas++;
 
-                /*  oWorkbook.SaveAs(SaveFileDialog1.FileName, Microsoft.Office.Interop.Excel.XlFileFormat.xlWorkbookNormal,
-                "", "", false, false, Microsoft.Office.Interop.Excel.XlSaveAsAccessMode.xlShared,
-                 Microsoft.Office.Interop.Excel.XlSaveConflictResolution.xlUserResolution, true, "", "", false);*/
+                    for (i = 0; i < LinhasCampo.Count; i++)
+                    {
+                        if (LinhasCampo[i].soma)
+                        {
+                            try
+                            {
+                                var totalValue = ssTotalExtra.Items[i].Text;
+                                if (decimal.TryParse(totalValue, out decimal decValue))
+                                {
+                                    oworksheet.Cells[linhas, i + 2].Value = decValue;
+                                }
+                                else
+                                {
+                                    oworksheet.Cells[linhas, i + 2].Value = totalValue;
+                                }
+                            }
+                            catch
+                            { 
+                                oworksheet.Cells[linhas, i + 2].Value = 0; 
+                            }
+                        }
+                    }
+
+                    // Formatação da linha de totais extra
+                    var totalRange = oworksheet.Cells[linhas, 1, linhas, ColumnsCount];
+                    totalRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    totalRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                    totalRange.Style.Font.Bold = true;
+                }
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                MessageBox.Show("Erro ao tentar abrir tabela Excel ", "",
-                MessageBoxButtons.OKCancel, MessageBoxIcon.Asterisk);
+                MessageBox.Show($"Erro ao tentar exportar para Excel Multi: {ex.Message}\n\nDetalhes: {ex.ToString()}", "Erro Excel",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2334,7 +2522,10 @@ namespace ClassFiltroEdite
             }
             return numcol;
         }
-    }
+
+#endif
+        // FIM DOS MÉTODOS ANTIGOS COMENTADOS
+        // ===================================================================
 
         /*private Microsoft.Office.Interop.Excel.Range Colunas_exc(string colunas, Microsoft.Office.Interop.Excel._Worksheet oworksheet)
         {
@@ -2387,202 +2578,193 @@ namespace ClassFiltroEdite
             if (odatamember == "") return;
             if (odataview == null) return;
 
-            Char[] Letras = new Char[21] {'A','B','C','D','E','F','G','H','I','J','K',
-                                  'L','M','N','O','P','Q','R','S','T','U'};
-          //  Int16[] Colunas = new Int16[21] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 ,21};
-            System.Windows.Forms.DialogResult result;// = System.Windows.Forms.DialogResult.OK;
-              SaveFileDialog SaveFileDialog1 = new SaveFileDialog();
-              SaveFileDialog1.DefaultExt = "xls";
-              SaveFileDialog1.AddExtension = true;
-
-              SaveFileDialog1.CheckFileExists = false;
+            System.Windows.Forms.DialogResult result;
+            SaveFileDialog SaveFileDialog1 = new SaveFileDialog();
+            SaveFileDialog1.DefaultExt = "xlsx";
+            SaveFileDialog1.Filter = "Excel Files|*.xlsx";
+            SaveFileDialog1.AddExtension = true;
+            SaveFileDialog1.CheckFileExists = false;
             result = SaveFileDialog1.ShowDialog();
 
            if (result == System.Windows.Forms.DialogResult.OK)
            {
                Cursor.Current = Cursors.WaitCursor;
-                Microsoft.Office.Interop.Excel.ApplicationClass ExcelObj = new Microsoft.Office.Interop.Excel.ApplicationClass();
 
                 try
                 {
-                    if (ExcelObj == null)
+                    // Configurar licença EPPlus (não comercial)
+                    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+                    using (var package = new ExcelPackage())
                     {
-                        MessageBox.Show("ERROR: EXCEL não pôde ser iniciado!");
-                        return;
-                    }
-                    ExcelObj.Visible = true;
-                   
-                    Microsoft.Office.Interop.Excel.Workbook oWorkbook =
-                        ExcelObj.Workbooks.Add(Microsoft.Office.Interop.Excel.XlWBATemplate.xlWBATWorksheet);
-                   
-                    Microsoft.Office.Interop.Excel.Range Oget_Range;
-                    try
-                    {
+                        var worksheet = package.Workbook.Worksheets.Add("Planilha1");
+
                         int linhasinicio = 4;
-                        Microsoft.Office.Interop.Excel.Sheets sheets = oWorkbook.Worksheets;
-
-                        Microsoft.Office.Interop.Excel._Worksheet oworksheet = (Microsoft.Office.Interop.Excel.Worksheet)sheets.get_Item(1);
-
-                        oworksheet.Activate();
-                        oworksheet.Name = "Planilha1";
-
-
-
-                       
-                        
-                        
-
-                        // define linha max
                         int linhasmax = linhasinicio + odataview.Count;
                         if (sbTotal != null) linhasmax += 1;
                         if (sbTotalGeral != null) linhasmax += 1;
 
                        //titulo
                         int linhas = 1;
-                        int numcol = 0;
-                        string linhastr = linhas.ToString();
-                        
-                        if (TituloExcel != "")
-                            oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = TituloExcel;
+                        int numcol = 1;
 
-                        
-                        numcol = 1;
+                        if (TituloExcel != "")
+                        {
+                            worksheet.Cells[linhas, numcol].Value = TituloExcel;
+                            worksheet.Cells[linhas, numcol].Style.Font.Bold = true;
+                            worksheet.Cells[linhas, numcol].Style.Font.Size = 14;
+                        }
+
                         linhas = linhasinicio;
-                        linhastr = linhas.ToString();
 
                         // cabeçalho
                         for (int i = 0; i < LinhasCampo.Count; i++)
                         {
-                          Oget_Range = Colunas_exc(Letras[numcol].ToString(), Letras[numcol].ToString(), 
-                               (linhas + 1),linhasmax, oworksheet);
-                            Oget_Range.ColumnWidth = (oDataGridView.Columns[i].Width / oDataGridView.Font.Size);
-                            oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).ColumnWidth = LinhasCampo[i].tamanho;//(oDataGridView.Columns[i].Width / oDataGridView.Font.Size);// oDataGridView.Columns[i].Width;
-                            oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = LinhasCampo[i].cabecalho;
-                            if (LinhasCampo[i].format != "")
-                                Oget_Range.NumberFormat = Reformate(LinhasCampo[i].format);
-                            numcol += 1;
+                            numcol = i + 1;
+                            worksheet.Cells[linhas, numcol].Value = LinhasCampo[i].cabecalho;
+                            worksheet.Cells[linhas, numcol].Style.Font.Bold = true;
+                            worksheet.Cells[linhas, numcol].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            worksheet.Cells[linhas, numcol].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+
+                            // Definir largura da coluna
+                            worksheet.Column(numcol).Width = LinhasCampo[i].tamanho > 0 ? LinhasCampo[i].tamanho : 15;
+
+                            // Aplicar formato se especificado
+                            if (!string.IsNullOrEmpty(LinhasCampo[i].format))
+                            {
+                                string excelFormat = ConvertToExcelFormat(LinhasCampo[i].format);
+                                for (int row = linhas + 1; row <= linhasmax; row++)
+                                {
+                                    worksheet.Cells[row, numcol].Style.Numberformat.Format = excelFormat;
+                                }
+                            }
                         }
 
                         linhas += 1;
+
+                        // Dados
                         for (int i = 0; i < odataview.Count; i++)
                        {
-                            DataRowView orow =  odataview[i];
-                            
-                            numcol = 1;
-                            linhastr = linhas.ToString();
-                            for (int j = 0; j <  LinhasCampo.Count; j++)
+                            DataRowView orow = odataview[i];
+
+                            for (int j = 0; j < LinhasCampo.Count; j++)
                             {
-                                string campo = "";
+                                numcol = j + 1;
                                 try
                                 {
-                                    if (orow[LinhasCampo[j].titulo].GetType() == Type.GetType("System.DateTime"))
-                                        campo = ((DateTime)orow[LinhasCampo[j].titulo]).ToString("d");
-                                    else
-                                        campo = Convert.ToString(orow[LinhasCampo[j].titulo]);
+                                    var value = orow[LinhasCampo[j].titulo];
+                                    if (value != null && value != DBNull.Value)
+                                    {
+                                        if (value is DateTime dt)
+                                            worksheet.Cells[linhas, numcol].Value = dt;
+                                        else if (value is decimal || value is double || value is float || value is int || value is long)
+                                            worksheet.Cells[linhas, numcol].Value = Convert.ToDouble(value);
+                                        else
+                                            worksheet.Cells[linhas, numcol].Value = Convert.ToString(value);
+                                    }
                                 }
-                                catch
-                                { }
-                                
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = campo;   //gleba;//odatarow["SETOR"].ToString;
-                                numcol += 1;
+                                catch { }
                             }
                             linhas += 1;
                         }
+
+                        // Totais
                         if ((sbTotal != null) || (ssTotal != null))
                         {
-                            numcol = 1;
-                            linhastr = linhas.ToString();
                             for (int i = 0; i < LinhasCampo.Count; i++)
                             {
+                                numcol = i + 1;
                                if (LinhasCampo[i].soma)
                                {  
-                                    object campo = "";
                                     try
                                     {
-                                        campo = (object)sbTotal.Panels[i].Text;
+                                        worksheet.Cells[linhas, numcol].Value = sbTotal.Panels[i].Text;
+                                        worksheet.Cells[linhas, numcol].Style.Font.Bold = true;
                                     }
-                                    catch
-                                    { }
-                                    oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = campo;   
+                                    catch { }
                                 }
-                               else
-                               if (i == 0)  oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = "TOTAIS";
-                               
-                               numcol += 1;
-                                
+                               else if (i == 0)
+                               {
+                                   worksheet.Cells[linhas, numcol].Value = "TOTAIS";
+                                   worksheet.Cells[linhas, numcol].Style.Font.Bold = true;
+                               }
                             }
                             linhas += 1;                
                         }
+
+                        // Totais Gerais
                         if ((sbTotalGeral != null) || (ssTotalGeral != null))
                         {
-                            numcol = 1;
-                            linhastr = linhas.ToString();
                             for (int i = 0; i < LinhasCampo.Count; i++)
                             {
+                                numcol = i + 1;
                                 if (LinhasCampo[i].soma)
                                 {
-                                  
-                                    object campo = "";
                                     try
                                     {
-                                        campo = (object)sbTotalGeral.Panels[i].Text;// LinhasCampo[i].total;//ou sbTotal.Panels[i].Text
+                                        worksheet.Cells[linhas, numcol].Value = sbTotalGeral.Panels[i].Text;
+                                        worksheet.Cells[linhas, numcol].Style.Font.Bold = true;
                                     }
-                                    catch
-                                    { }
-                                    oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = campo;   //gleba;//odatarow["SETOR"].ToString;
+                                    catch { }
                                 }
-                                else
-                                    if (i == 0) oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = "TOTAIS GERAIS";
-
-                                numcol += 1;
-
+                                else if (i == 0)
+                                {
+                                    worksheet.Cells[linhas, numcol].Value = "TOTAIS GERAIS";
+                                    worksheet.Cells[linhas, numcol].Style.Font.Bold = true;
+                                }
                             }
                             linhas += 1;
                         }
+
+                        // Totais Extra
                         if ((sbTotalExtra != null) || (ssTotalExtra != null))
                         {
                             numcol = 1;
-                            linhastr = linhas.ToString();
                             foreach (StatusBarPanel panel in sbTotalExtra.Panels)
                             {
-                                object campo = "";
                                 try
                                 {
-                                    campo = (object)panel.Text; 
+                                    worksheet.Cells[linhas, numcol].Value = panel.Text;
                                 }
-                                catch
-                                { }
-                                oworksheet.get_Range(Letras[numcol] + linhastr, Letras[numcol] + linhastr).Value2 = campo;
+                                catch { }
                                 numcol += 1;
                             }
-                            
                         }
 
-                        linhas = linhasinicio;
-                        numcol = 1;
-                        Oget_Range = Colunas_exc(Letras[numcol].ToString(), Letras[numcol + (LinhasCampo.Count-1)].ToString(),
-                             linhas , linhasmax, oworksheet);
-                        Oget_Range.Borders.LineStyle = Microsoft.Office.Interop.Excel.XlLineStyle.xlContinuous;
-                       oWorkbook.SaveAs(SaveFileDialog1.FileName, Microsoft.Office.Interop.Excel.XlFileFormat.xlWorkbookNormal, 
-                     "", "", false,false, Microsoft.Office.Interop.Excel.XlSaveAsAccessMode.xlShared,
-                      Microsoft.Office.Interop.Excel.XlSaveConflictResolution.xlUserResolution,true,"","",false);
+                        // Aplicar bordas
+                        var dataRange = worksheet.Cells[linhasinicio, 1, linhasmax, LinhasCampo.Count];
+                        dataRange.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                        dataRange.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                        dataRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                        dataRange.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
 
+                        // Salvar arquivo
+                        File.WriteAllBytes(SaveFileDialog1.FileName, package.GetAsByteArray());
                     }
-                    catch (Exception)
+
+                    // Abrir arquivo com aplicativo padrão
+                    try
                     {
-                        MessageBox.Show("Erro ao tentar abrir tabela Excel ", "",
-                        MessageBoxButtons.OKCancel, MessageBoxIcon.Asterisk);
-                        return;
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = SaveFileDialog1.FileName,
+                            UseShellExecute = true
+                        });
                     }
+                    catch
+                    {
+                        MessageBox.Show($"Excel salvo em: {SaveFileDialog1.FileName}", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Erro ao tentar exportar para Excel: {ex.Message}\n\nDetalhes: {ex.ToString()}", "Erro Excel",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
                 finally
                 {
-                   //oWor;
-                    if (ExcelObj != null)
-                        ExcelObj.Quit();
-
                     Cursor.Current = Cursors.Default;
-
                 }
 
             }
@@ -2591,9 +2773,9 @@ namespace ClassFiltroEdite
     }
 
         */
-    
-    //Construir a classe de evento a ser disparado
-    public class TotalizaEventArgs : EventArgs
+
+        //Construir a classe de evento a ser disparado
+        public class TotalizaEventArgs : EventArgs
     {
         public TotalizaEventArgs(System.Data.DataTable tablepesq)
         {
@@ -2615,4 +2797,5 @@ namespace ClassFiltroEdite
         }
     }
 
+}
 }

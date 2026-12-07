@@ -48,6 +48,23 @@ namespace SafraCacauMLSA
             else { produçãoCacauToolStripMenuItem.Enabled = false; }
         }
 
+        // Handler do menu "Autenticação". Estava sem acao (nenhum Click fiado no Designer) -> o botao parecia
+        // "desligado". Reabre o FrmAutenticar (re-login) e (des)habilita "Producao Cacau" conforme o resultado.
+        private void autenticaçãoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrmAutenticar frmAuth = new FrmAutenticar();
+            if (frmAuth.ShowDialog() == DialogResult.OK)
+            {
+                autenticado = true;
+                produçãoCacauToolStripMenuItem.Enabled = true;
+            }
+            else
+            {
+                autenticado = false;
+                produçãoCacauToolStripMenuItem.Enabled = false;
+            }
+        }
+
         private void produçãoCacauToolStripMenuItem_Click(object sender, EventArgs e)
         {
             TWinFormSafra owinform;

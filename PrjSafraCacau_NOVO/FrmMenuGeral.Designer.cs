@@ -68,6 +68,7 @@
             autenticaçãoToolStripMenuItem.Name = "autenticaçãoToolStripMenuItem";
             autenticaçãoToolStripMenuItem.Size = new System.Drawing.Size(179, 26);
             autenticaçãoToolStripMenuItem.Text = "&Autenticação";
+            autenticaçãoToolStripMenuItem.Click += autenticaçãoToolStripMenuItem_Click;
             // 
             // sairToolStripMenuItem
             // 

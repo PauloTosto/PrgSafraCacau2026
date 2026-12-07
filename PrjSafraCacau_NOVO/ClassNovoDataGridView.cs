@@ -519,6 +519,9 @@ namespace PrjSafraCacauNOVO
                     DisplayView.Table.Rows[i]["ProdVir_FINO"] =
                    Utils.ConvertToArrobas(DisplayView.Table.Rows[i]["ProdVir_FINO"]);
 
+                    DisplayView.Table.Rows[i]["ProdVir_Tipo1"] =
+                     Utils.ConvertToArrobas(DisplayView.Table.Rows[i]["ProdVir_Tipo1"]);
+
 
 
                     for (j = 1; j <= (Convert.ToInt16(oper) + 1); j++)
@@ -623,6 +626,11 @@ namespace PrjSafraCacauNOVO
                 MappingName = "ProdVir_DALTON";
 
                 HeaderText = "Proc(DLT)";
+                oMonte.AddValores(MappingName, HeaderText, 0, formate_numero, true, 0, "");
+
+                MappingName = "ProdVir_Tipo1";
+
+                HeaderText = "Proc(T1)";
                 oMonte.AddValores(MappingName, HeaderText, 0, formate_numero, true, 0, "");
 
             }

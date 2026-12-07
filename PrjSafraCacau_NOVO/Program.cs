@@ -18,6 +18,7 @@ namespace PrjSafraCacauNOVO
             Application.EnableVisualStyles();
             Application.SetHighDpiMode(HighDpiMode.SystemAware);
             Application.SetCompatibleTextRenderingDefault(false);
+            //Application.Run(new FormTesteGraficosV2());
             Application.Run(new FrmMenuGeral());
         }
     }

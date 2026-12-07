@@ -347,6 +347,7 @@ namespace PrjSafraCacauNOVO
                                       ProdVir = g.Sum(p => p.TotProdVir),
                                       ProdVir_Fino = g.Sum(p => p.TotProdVir_FINO),
                                       ProdVir_Dalton = g.Sum(p => p.TotProdVir_Dalton),
+                                      ProdVir_Tipo1 = g.Sum(p => p.TotProdVir_TIPO1),
                                   };
                 var somaEmCurso = from soma in somaEmCurso_
                                    group soma by new { soma.Setor, soma.Quadra, soma.Filtro, soma.Ano } into g
@@ -360,6 +361,7 @@ namespace PrjSafraCacauNOVO
                                        ProdVir = g.Sum(p => p.ProdVir),
                                        ProdVir_Fino = g.Sum(p => p.ProdVir_Fino),
                                        ProdVir_Dalton = g.Sum(p => p.ProdVir_Dalton),
+                                       ProdVir_Tipo1 = g.Sum(p => p.ProdVir_Tipo1),
                                    };
 
 
@@ -385,6 +387,7 @@ namespace PrjSafraCacauNOVO
                     cacauSetor.ProdVir = cacauSetor.ProdVir + obj.ProdVir;
                     cacauSetor.ProdVir_Fino = cacauSetor.ProdVir_Fino + obj.ProdVir_Fino;
                     cacauSetor.ProdVir_Dalton = cacauSetor.ProdVir_Dalton + obj.ProdVir_Dalton;
+                    cacauSetor.ProdVir_Tipo1 = cacauSetor.ProdVir_Tipo1 + obj.ProdVir_Tipo1;
 
                     ModelProdMensal cacauQuadra = lst_Qua.Where(a => (a.Quadra == obj.Quadra) && (a.Filtro == filtro)
                      && (a.Periodo == 0) // o periodo Atual 
@@ -404,6 +407,7 @@ namespace PrjSafraCacauNOVO
                     cacauQuadra.ProdVir = cacauQuadra.ProdVir + obj.ProdVir;
                     cacauQuadra.ProdVir_Fino = cacauQuadra.ProdVir_Fino + obj.ProdVir_Fino;
                     cacauQuadra.ProdVir_Dalton = cacauQuadra.ProdVir_Dalton + obj.ProdVir_Dalton;
+                    cacauQuadra.ProdVir_Tipo1 = cacauQuadra.ProdVir_Tipo1 + obj.ProdVir_Tipo1;
 
 
                     ModelProdMensal cacauTotal = lst_Total.Where(a => (a.Filtro == filtro)
@@ -423,6 +427,7 @@ namespace PrjSafraCacauNOVO
                     cacauTotal.ProdVir = cacauTotal.ProdVir + obj.ProdVir;
                     cacauTotal.ProdVir_Fino = cacauTotal.ProdVir_Fino + obj.ProdVir_Fino;
                     cacauTotal.ProdVir_Dalton = cacauTotal.ProdVir_Dalton + obj.ProdVir_Dalton;
+                    cacauTotal.ProdVir_Tipo1 = cacauTotal.ProdVir_Tipo1 + obj.ProdVir_Tipo1;
                 }
             }
             var plantas_ = from soma in dadosComparaSafra_mensal.plantiosNovo.Where(a =>
@@ -645,14 +650,15 @@ namespace PrjSafraCacauNOVO
                        odatarow["MesEmCurso"] = obj.MesEmCurso;
                        odatarow["Quant" + obj.MesEmCurso] =
                              Convert.ToDouble(odatarow["Quant" + obj.MesEmCurso]) +
-                             obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                             obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
                         odatarow["QuantTotal"] =
                           Convert.ToDouble(odatarow["QuantTotal"]) +
-                        obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                        obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
 
                         odatarow["ProdVir"] = obj.ProdVir;
                         odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                         odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                        odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                     }
                     odatarow["Area"] = obj.Area;
                     odatarow["Plantas"] = obj.Plantas;
@@ -681,13 +687,14 @@ namespace PrjSafraCacauNOVO
                         odatarow["MesEmCurso"] = obj.MesEmCurso;
                         odatarow["Quant" + obj.MesEmCurso] =
                          Convert.ToDouble(odatarow["Quant" + obj.MesEmCurso]) +
-                         obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                         obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
                         odatarow["ProdVir"] = obj.ProdVir;
                         odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                         odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                        odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                         odatarow["QuantTotal"] =
                          Convert.ToDouble(odatarow["QuantTotal"]) +
-                           obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                           obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
 
                     }
                     odatarow["Area"] = obj.Area;
@@ -719,13 +726,14 @@ namespace PrjSafraCacauNOVO
                         odatarow["MesEmCurso"] = obj.MesEmCurso;
                         odatarow["Quant" + obj.MesEmCurso] =
                          Convert.ToDouble(odatarow["Quant" + obj.MesEmCurso]) +
-                         obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                         obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
                         odatarow["ProdVir"] = obj.ProdVir;
                         odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                         odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                        odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                         odatarow["QuantTotal"] =
                          Convert.ToDouble(odatarow["QuantTotal"]) +
-                           obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                           obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
                     }
                     odatarow["Area"] = obj.Area;
                     odatarow["Plantas"] = obj.Plantas;
@@ -753,13 +761,14 @@ namespace PrjSafraCacauNOVO
                         odatarow["MesEmCurso"] = obj.MesEmCurso;
                         odatarow["Quant" + obj.MesEmCurso] =
                          Convert.ToDouble(odatarow["Quant" + obj.MesEmCurso]) +
-                         obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                         obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
                         odatarow["ProdVir"] = obj.ProdVir;
                         odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                         odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                        odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                         odatarow["QuantTotal"] =
                          Convert.ToDouble(odatarow["QuantTotal"]) +
-                           obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton;
+                           obj.ProdVir + obj.ProdVir_Fino + obj.ProdVir_Dalton + obj.ProdVir_Tipo1;
                     }
                     odatarow["Area"] = obj.Area;
                     odatarow["Plantas"] = obj.Plantas;
@@ -903,6 +912,14 @@ namespace PrjSafraCacauNOVO
             myDataColumn = new DataColumn();
             myDataColumn.DataType = System.Type.GetType("System.Single");
             myDataColumn.ColumnName = "ProdVir_DALTON";//+ convert.tostring(i+1);
+            myDataColumn.ReadOnly = false;
+            myDataColumn.DefaultValue = 0;
+            myDataColumn.AllowDBNull = true;
+            myDataTable.Columns.Add(myDataColumn);
+
+            myDataColumn = new DataColumn();
+            myDataColumn.DataType = System.Type.GetType("System.Single");
+            myDataColumn.ColumnName = "ProdVir_Tipo1";//+ convert.tostring(i+1);
             myDataColumn.ReadOnly = false;
             myDataColumn.DefaultValue = 0;
             myDataColumn.AllowDBNull = true;
