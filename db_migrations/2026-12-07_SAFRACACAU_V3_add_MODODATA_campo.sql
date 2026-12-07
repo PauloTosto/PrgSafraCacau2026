@@ -65,14 +65,18 @@ BEGIN
 	-- 2026-12-07: coluna/expressao de data que define o periodo (ver cabecalho).
 	-- Em modo apronte os valores abaixo reproduzem EXATAMENTE o texto de antes ('DATAP', 'DATAE', 'produto.DATAE').
 	IF (@MODODATA IS NULL) OR (@MODODATA <> 1) SET @MODODATA = 0;
-	DECLARE @CAMPO_PRODUTO NVARCHAR(400) = 'IIF((lc.TRANSP IS NULL) OR (lc.TRANSP < ''1900-01-01''), produto.DATAE, lc.TRANSP)';
 	DECLARE @CAMPO_EMCURSO NVARCHAR(400) = 'IIF((lote.TRANSP IS NULL) OR (lote.TRANSP < ''1900-01-01''), produto.DATAE, lote.TRANSP)';
-	DECLARE @COLPERIODO NVARCHAR(400) = 'DATAP';               -- filtro do result set PRODUTO
+	DECLARE @COLPERIODO NVARCHAR(400) = 'DATAP';               -- filtro do result set PRODUTO (so apronte)
 	DECLARE @COLPERIODO_EC NVARCHAR(400) = 'DATAE';            -- filtro do result set EMCURSO
 	DECLARE @COLDATA_EC NVARCHAR(400) = 'produto.DATAE';       -- data devolvida/agrupada no EMCURSO
+	-- modo campo, result set PRODUTO: periodo sobre a data de campo do LOTE (lc.TRANSP) e, para caixa sem
+	-- lote com TRANSP, sobre a DATAE da caixa. Duas condicoes separadas para o SQL filtrar os lotes ANTES
+	-- de juntar com as caixas (a versao com IIF juntava as ~150 mil caixas e so depois filtrava: plano
+	-- paralelo pedindo ~27 MB de memoria, que esperava na fila quando o servidor estava sem memoria).
+	DECLARE @CONDLOTE NVARCHAR(4000) = '';
+	DECLARE @CONDCAIXA NVARCHAR(4000) = '';
 	IF (@MODODATA = 1)
 	BEGIN
-		SET @COLPERIODO = @CAMPO_PRODUTO;
 		SET @COLPERIODO_EC = @CAMPO_EMCURSO;
 		SET @COLDATA_EC = @CAMPO_EMCURSO;
 	END
@@ -82,6 +86,13 @@ BEGIN
 	   SET @CONDICAOPERIODO = @CONDICAOPERIODO +
 	   ' (' + @COLPERIODO + ' Between '''+CAST(@dataInicio as NVARCHAR(12))+''' and '''+
            CAST(@dataFim as NVARCHAR(12))+''' ) ';
+	   IF (@MODODATA = 1)
+	   BEGIN
+	      SET @CONDLOTE = @CONDLOTE + IIF(@CONDLOTE = '', '', ' OR ') +
+	         ' (lc.TRANSP Between '''+CAST(@dataInicio as NVARCHAR(12))+''' and '''+CAST(@dataFim as NVARCHAR(12))+''' ) ';
+	      SET @CONDCAIXA = @CONDCAIXA + IIF(@CONDCAIXA = '', '', ' OR ') +
+	         ' (produto.DATAE Between '''+CAST(@dataInicio as NVARCHAR(12))+''' and '''+CAST(@dataFim as NVARCHAR(12))+''' ) ';
+	   END
        SET @loopperido = @loopperido+1;
 	   INSERT INTO @TABELAPERIODO (DATAINI, DATAFIM, nperiodo)
 	   VALUES ( @dataInicio, @dataFim, @loopperido)
@@ -103,22 +114,29 @@ BEGIN
 	IF (@MODODATA = 1)
 	-- data de CAMPO: so cacau ja aprontado (DATAP valida; o que esta em secagem vem no EMCURSO),
 	-- de lotes colhidos no periodo. DATAP devolvida = data de campo. LOTE agrupado pela chave (MAX):
-	-- 1 linha por caixa mesmo se LOTE tiver chave repetida (nao multiplica a producao); sem LOTE -> DATAE da caixa.
-	-- RTRIM(LTRIM()) = o mesmo que dbo.AllTrim, sem o custo da UDF por linha (com o JOIN a UDF passava
-	-- a rodar em todas as caixas: ~3,5 s em vez de ~0,3 s).
+	-- 1 linha por caixa mesmo se LOTE tiver chave repetida (nao multiplica a producao).
+	-- Parte 1: caixas de lote com TRANSP valida (>= 1900) no periodo -> data = TRANSP do lote.
+	-- Parte 2: caixas sem lote com TRANSP valida (sem LOTE, ou TRANSP nula) -> data = DATAE da caixa.
+	-- As duas partes nao se sobrepoem; juntas dao o mesmo que IIF(TRANSP valida, TRANSP, DATAE).
+	-- RTRIM(LTRIM()) = o mesmo que dbo.AllTrim, sem o custo da UDF por linha.
 	SET @literal =
-	'Select produto.Setor,produto.safra,produto.lote ,produto.gleba, produto.Qua, ' + @CAMPO_PRODUTO + ' as DATAP,produto.tipoprod, '
-
+	'Select produto.Setor,produto.safra,produto.lote ,produto.gleba, produto.Qua, lc.TRANSP as DATAP,produto.tipoprod, '
      +' produto.quant_fr, produto.quant_ri, produto.quant_pa, produto.nquant, produto.aprove, produto.desaprove, produto.bom, produto.peq, produto.po, produto.mofo, 0 as periodoN, '
-	 +' fil.Filtro FROM Produto '+
-	 + 'LEFT JOIN QUADRAFILTRO fil ON (PRODUTO.QUA = fil.QUADRA) '
-	 + 'LEFT JOIN (SELECT l.lote, l.setor, l.safra, l.prod, MAX(ISNULL(l.TRANSP, ''1899-12-30'')) AS TRANSP FROM LOTE l '
+	 +' fil.Filtro FROM (SELECT l.lote, l.setor, l.safra, l.prod, MAX(ISNULL(l.TRANSP, ''1899-12-30'')) AS TRANSP FROM LOTE l '
 	 + 'WHERE (l.prod = '''+@PROD+''') GROUP BY l.lote, l.setor, l.safra, l.prod) lc '
-	 + 'ON (lc.lote = produto.lote) and (lc.setor = produto.setor) and (lc.safra = produto.safra) and (lc.prod = produto.prod) '
-	 +' Where '
-           + '   (Produto.PROD = '''+@PROD+''' ) and (RTRIM(LTRIM(produto.setor)) <> '''')    and (produto.DATAP > ''1900-01-01'') and ( '
-		+	@CONDICAOPERIODO
-		+	' )  order by produto.setor,produto.qua';
+	 + 'JOIN Produto ON (lc.lote = produto.lote) and (lc.setor = produto.setor) and (lc.safra = produto.safra) and (lc.prod = produto.prod) '
+	 + 'LEFT JOIN QUADRAFILTRO fil ON (PRODUTO.QUA = fil.QUADRA) '
+	 + 'Where (lc.TRANSP >= ''1900-01-01'') and ( ' + @CONDLOTE + ' ) '
+	 + 'and (Produto.PROD = '''+@PROD+''' ) and (RTRIM(LTRIM(produto.setor)) <> '''') and (produto.DATAP > ''1900-01-01'') '
+	 + 'UNION ALL '
+	 + 'Select produto.Setor,produto.safra,produto.lote ,produto.gleba, produto.Qua, produto.DATAE as DATAP,produto.tipoprod, '
+	 +' produto.quant_fr, produto.quant_ri, produto.quant_pa, produto.nquant, produto.aprove, produto.desaprove, produto.bom, produto.peq, produto.po, produto.mofo, 0 as periodoN, '
+	 +' fil.Filtro FROM Produto '
+	 + 'LEFT JOIN QUADRAFILTRO fil ON (PRODUTO.QUA = fil.QUADRA) '
+	 + 'Where (Produto.PROD = '''+@PROD+''' ) and (RTRIM(LTRIM(produto.setor)) <> '''') and (produto.DATAP > ''1900-01-01'') and ( ' + @CONDCAIXA + ' ) '
+	 + 'and NOT EXISTS (SELECT 1 FROM LOTE l2 WHERE (l2.lote = produto.lote) and (l2.setor = produto.setor) '
+	 + 'and (l2.safra = produto.safra) and (l2.prod = produto.prod) and (l2.TRANSP >= ''1900-01-01'')) '
+	 + 'order by Setor, Qua OPTION (MAXDOP 1)';
 	ELSE
 	SET @literal =
 	'Select produto.Setor,produto.safra,produto.lote ,produto.gleba, produto.Qua,  DATAP,produto.tipoprod, '
