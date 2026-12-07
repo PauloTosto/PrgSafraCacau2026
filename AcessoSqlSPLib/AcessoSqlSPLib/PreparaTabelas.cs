@@ -297,6 +297,7 @@ namespace AcessoSqlLib
                                   ProdVir = g.Sum(p => p.TotProdVir),
                                   ProdVir_Fino = g.Sum(p => p.TotProdVir_FINO),
                                   ProdVir_Dalton = g.Sum(p => p.TotProdVir_Dalton),
+                                  ProdVir_Tipo1 = g.Sum(p => p.TotProdVir_TIPO1),
                               };
 
             foreach (var obj in somaEmCurso.OrderBy(a => a.Quadra))
@@ -315,6 +316,7 @@ namespace AcessoSqlLib
                 cacauSetor.ProdVir = cacauSetor.ProdVir + obj.ProdVir;
                 cacauSetor.ProdVir_Fino = cacauSetor.ProdVir_Fino + obj.ProdVir_Fino;
                 cacauSetor.ProdVir_Dalton = cacauSetor.ProdVir_Dalton + obj.ProdVir_Dalton;
+                cacauSetor.ProdVir_Tipo1 = cacauSetor.ProdVir_Tipo1 + obj.ProdVir_Tipo1;
 
                 CacauSafraBrowse cacauQuadra = lst_Qua.Where(a => (a.Quadra == obj.Quadra) && (a.Filtro == filtro)).FirstOrDefault();
                 if (cacauQuadra == null)
@@ -329,6 +331,7 @@ namespace AcessoSqlLib
                 cacauQuadra.ProdVir = cacauQuadra.ProdVir + obj.ProdVir;
                 cacauQuadra.ProdVir_Fino = cacauQuadra.ProdVir_Fino + obj.ProdVir_Fino;
                 cacauQuadra.ProdVir_Dalton = cacauQuadra.ProdVir_Dalton + obj.ProdVir_Dalton;
+                cacauQuadra.ProdVir_Tipo1 = cacauQuadra.ProdVir_Tipo1 + obj.ProdVir_Tipo1;
 
 
                 CacauSafraBrowse cacauTotal = lst_Total.Where(a => (a.Filtro == filtro)).FirstOrDefault();
@@ -343,6 +346,7 @@ namespace AcessoSqlLib
                 cacauTotal.ProdVir = cacauTotal.ProdVir + obj.ProdVir;
                 cacauTotal.ProdVir_Fino = cacauTotal.ProdVir_Fino + obj.ProdVir_Fino;
                 cacauTotal.ProdVir_Dalton = cacauTotal.ProdVir_Dalton + obj.ProdVir_Dalton;
+                cacauTotal.ProdVir_Tipo1 = cacauTotal.ProdVir_Tipo1 + obj.ProdVir_Tipo1;
             }
 
 
@@ -496,6 +500,7 @@ namespace AcessoSqlLib
                 odatarow["ProdVir"] = obj.ProdVir;
                 odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                 odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                 odatarow["Area"] = obj.Area;
                 
                 Qua_DataTable.Rows.Add(odatarow);
@@ -518,6 +523,7 @@ namespace AcessoSqlLib
                 odatarow["ProdVir"] = obj.ProdVir;
                 odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                 odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                 odatarow["Area"] = obj.Area;
                 Gle_DataTable.Rows.Add(odatarow);
             }
@@ -535,6 +541,7 @@ namespace AcessoSqlLib
                 odatarow["ProdVir"] = obj.ProdVir;
                 odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                 odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                 odatarow["Area"] = obj.Area;
                 Set_DataTable.Rows.Add(odatarow);
             }
@@ -551,6 +558,7 @@ namespace AcessoSqlLib
                 odatarow["ProdVir"] = obj.ProdVir;
                 odatarow["ProdVir_Fino"] = obj.ProdVir_Fino;
                 odatarow["ProdVir_Dalton"] = obj.ProdVir_Dalton;
+                odatarow["ProdVir_Tipo1"] = obj.ProdVir_Tipo1;
                 odatarow["Area"] = obj.Area;
                 Total_DataTable.Rows.Add(odatarow);
             }
@@ -1171,7 +1179,8 @@ namespace AcessoSqlLib
                         Convert.ToSingle(odatarow["Quant1"]) +
                         Convert.ToSingle(odatarow["ProdVir"]) +
                         Convert.ToSingle(odatarow["ProdVir_DALTON"])+
-                          Convert.ToSingle(odatarow["ProdVir_FINO"]);
+                          Convert.ToSingle(odatarow["ProdVir_FINO"]) +
+                          Convert.ToSingle(odatarow["ProdVir_Tipo1"]);
 
                     if (Convert.ToSingle(odatarow["Area"]) != 0)
                         odatarow["ProdutivNovo"] =
@@ -1328,6 +1337,14 @@ namespace AcessoSqlLib
             myDataColumn = new DataColumn();
             myDataColumn.DataType = System.Type.GetType("System.Single");
             myDataColumn.ColumnName = "ProdVir_DALTON";//+ convert.tostring(i+1);
+            myDataColumn.ReadOnly = false;
+            myDataColumn.DefaultValue = 0;
+            myDataColumn.AllowDBNull = true;
+            myDataTable.Columns.Add(myDataColumn);
+
+            myDataColumn = new DataColumn();
+            myDataColumn.DataType = System.Type.GetType("System.Single");
+            myDataColumn.ColumnName = "ProdVir_Tipo1";//+ convert.tostring(i+1);
             myDataColumn.ReadOnly = false;
             myDataColumn.DefaultValue = 0;
             myDataColumn.AllowDBNull = true;

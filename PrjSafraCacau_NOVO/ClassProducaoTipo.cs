@@ -90,6 +90,7 @@ namespace PrjSafraCacauNOVO
                 Dictionary_TiposGerais.Add("BK_FN_ARMZ", "BULK");
                 Dictionary_TiposGerais.Add("BK_DLT_ARMZ", "BULK");
                 Dictionary_TiposGerais.Add("PO_BULK", "PO");
+                Dictionary_TiposGerais.Add("TIPO1", "TIPO1"); // cod 31 - grupo proprio no grafico
 
                 /*
                 

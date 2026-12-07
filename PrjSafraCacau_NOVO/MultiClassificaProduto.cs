@@ -207,10 +207,17 @@ namespace PrjSafraCacauNOVO
                                               ((bom + pequeno + po) == 0) ? aprove :
                                                    ((((bom + pequeno + po) < aprove) && (aprove > 0)) ? (aprove - (bom + pequeno + po)) : 0);
 
+                                         }),
+
+                                         // TIPO1 (cod 31): graduado, comporta-se como o Fino -> KG liquido = bom - mofo.
+                                         // "Limpo": so QUANT_TP31; as fracoes (desaprove/peq/po) ja sao contabilizadas no fino de origem.
+                                         Tipo1 = g.Sum(s =>
+                                         {
+                                             Decimal tipo = s.Field<Decimal>("tipoProd");
+                                             return
+                                              (tipo == 31) ? s.Field<Decimal>("bom") - s.Field<Decimal>("mofo") : 0;
                                          })
 
-
-                                    
 
                                      };
 
@@ -271,7 +278,7 @@ namespace PrjSafraCacauNOVO
 
                                         Decimal totalSetor = orow.Bulk_kg + orow.PO_BULK + orow.Fino + orow.Dalton + orow.Dalton_catar +
                                             orow.Fino_catar + orow.Bulk_Fino + orow.Bulk_Dalton + orow.Bulk_Fn_Peq + orow.Bulk_Dlt_Peq +
-                                            orow.Po + orow.Bulk_Mofo;
+                                            orow.Po + orow.Bulk_Mofo + orow.Tipo1;
                                        // percResto = 100.0M;
                                        // maiortipo = -1;
                                        // maiorperc = -1;
@@ -335,6 +342,17 @@ namespace PrjSafraCacauNOVO
                                                 maiortipo = tipoSegue;
                                             }
                                             */
+                                        }
+
+                                        if (orow.Tipo1 != 0)
+                                        {
+                                            tipoSegue = 31;
+                                            novosegue["QUANT_TP" + tipoSegue.ToString()] =
+                                                Convert.ToDecimal(novosegue["QUANT_TP" + tipoSegue.ToString()]) + orow.Tipo1;
+                                            orowtotal["QUANT_TP" + tipoSegue.ToString()] =
+                                                Convert.ToDecimal(orowtotal["QUANT_TP" + tipoSegue.ToString()]) + orow.Tipo1;
+                                            orowtotal["TOTAL" + segue.PeriodoN.ToString().Trim()] =
+                                                Convert.ToDecimal(orowtotal["TOTAL" + segue.PeriodoN.ToString().Trim()]) + orow.Tipo1;
                                         }
 
                                         if (orow.Dalton != 0)

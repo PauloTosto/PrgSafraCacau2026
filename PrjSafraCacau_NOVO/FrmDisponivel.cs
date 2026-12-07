@@ -43,20 +43,18 @@ namespace PrjSafraCacauNOVO
             // http://localhost:5001/api/LinhaTempo/1?param=Inicio=2018-12-01;Fim=2019-03-31;AtualTarefa=0;SP_NUMERO=402;
             // DataSet result = new DataSet();
 
-            string query = "Inicio=" +
-                dataDe.Year.ToString() + "-" +
-                dataDe.Month.ToString().PadLeft(2, '0') + "-"
-               + dataDe.Day.ToString().PadLeft(2, '0') + ";" +
-               "Fim=" +
-                dataAte.Year.ToString() + "-" +
-                dataAte.Month.ToString().PadLeft(2, '0') + "-"
-               + dataAte.Day.ToString().PadLeft(2, '0') +
-               ";Prod=  1" +
-               ";SP_NUMERO=211;"; //[dbo].[relatorio.sp_Disponivel_Novo]
-            List<string> list = new List<string>() { query };
+            // Passou a usar a versao LONG (registry-driven pela tabela PROD_TIPO): gera as linhas por
+            // tipo dinamicamente, INCLUINDO TIPO1 (cod 31) e qualquer tipo futuro ativo. E a MESMA SP que
+            // o ProducaoApp usa (fonte unica de verdade). NAO toca a sp_Disponivel_Novo/211 que o Delphi
+            // consome -> Delphi segue intacto. Colunas de saida (DESCRICAO/SDOANT/ENTRADAS/SAIDAS/SDOATUAL)
+            // sao compativeis com o grid montado abaixo.
+            string ini = dataDe.ToString("yyyy-MM-dd");
+            string fim = dataAte.ToString("yyyy-MM-dd");
+            string exec = "EXEC [relatorio.sp_Disponivel_Novo_Long] '" + ini + "','" + fim + "','  1'";
+            List<string> list = new List<string>() { exec };
             try
             {
-                DataSet odataset = await ApiServices.Api_QuerySP(list);
+                DataSet odataset = await ApiServices.Api_QueryMulti(list);
                 if ((odataset != null) && (odataset.Tables.Count > 0))
                 {
                     // para ficar comp9atível com o Delphi é necessário atualizar o sdoatual

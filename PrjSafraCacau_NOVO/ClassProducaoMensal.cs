@@ -393,6 +393,11 @@ namespace PrjSafraCacauNOVO
                 HeaderText = "Proc(DLT)";
                 oMonte.AddValores(MappingName, HeaderText, 0, formate_numero, true, 0, "");
 
+                MappingName = "ProdVir_Tipo1";
+
+                HeaderText = "Proc(T1)";
+                oMonte.AddValores(MappingName, HeaderText, 0, formate_numero, true, 0, "");
+
             }
 
           

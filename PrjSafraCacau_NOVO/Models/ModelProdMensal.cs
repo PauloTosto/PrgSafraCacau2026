@@ -33,6 +33,8 @@ namespace PrjSafraCacauNOVO.Models
 
         public double ProdVir_Dalton { get; set; }
 
+        public double ProdVir_Tipo1 { get; set; }
+
         public double Adultas { get; set; }
 
         public IList<QuantPeriodo> quantMeses { get; set; }

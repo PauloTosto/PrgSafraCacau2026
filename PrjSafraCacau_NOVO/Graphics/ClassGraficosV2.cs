@@ -142,6 +142,7 @@ namespace PrjSafraCacauNOVO.Graphics
                 case "BULK":   return new SKColor(0xFF, 0x00, 0x00, 0x80);
                 case "DALTON": return new SKColor(0x00, 0x80, 0x00, 0x80);
                 case "PO":     return _Gray;
+                case "TIPO1":  return new SKColor(0xFF, 0xA5, 0x00, 0x80); // laranja
                 default:       return SKColors.Black;
             }
         }
