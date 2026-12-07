@@ -63,6 +63,10 @@ namespace AcessoSqlLib
             }   
             acess.TipoProd = datasetTabelas.Tables[datasetTabelas.Tables.Count-2].Copy(); // TIPOPROD
             acess.SetorCodDescricao = datasetTabelas.Tables[datasetTabelas.Tables.Count - 1].Copy(); // setor codigo descricao
+            // Data de campo: a SP so devolve a coluna MODODATA (eco) quando aplicou o modo. SP ou API antigas
+            // ignoram o pedido e mandam os dados por apronte -> o form avisa o usuario.
+            if (acess.ModoData == 1)
+                acess.ModoDataConfirmado = acess.SetorCodDescricao.Columns.Contains("MODODATA");
           // remove as duas ultimas tabelas
             datasetTabelas.Tables.RemoveAt(datasetTabelas.Tables.Count - 1);
             datasetTabelas.Tables.RemoveAt(datasetTabelas.Tables.Count - 1);

@@ -37,6 +37,14 @@ namespace AcessoSqlLib
         public DataTable TipoProd;
         public DataTable SetorCodDescricao;
 
+        // Data que define o periodo na SP 334 (SAFRACACAU_V3, parametro @MODODATA):
+        // 0 = data do lote pronto / apronte (cacau seco) - padrao, mesma chamada de sempre;
+        // 1 = data de campo (colheita do lote, LOTE.TRANSP - mesma regra do ProducaoApp).
+        public int ModoData = 0;
+        // false = pediu data de campo mas o servidor (SP/API antigas) nao confirmou: os numeros vieram por apronte.
+        // Preenchido por PreparaTabelas a partir do eco MODODATA que a SP devolve na tabela de setores.
+        public bool ModoDataConfirmado = true;
+
         public AcessoDados(FrequenciaPeriodoInfo oPeriodos, string oservidor,
             string oFiltroSetor, string oFiltroQuadra, string oproduto)
         {
@@ -99,7 +107,12 @@ namespace AcessoSqlLib
                + dataAte.Day.ToString().PadLeft(2, '0') + ";" +
                "nPeriodo=" + nperiodo.ToString() +
                ";PROD=" + prod +
-               ";SP_NUMERO=334;";  // [dbo].[SAFRACACAU_V3] 
+               ";SP_NUMERO=334;";  // [dbo].[SAFRACACAU_V3]
+            // So manda o modo quando e data de campo: em apronte a chamada continua identica a de antes
+            // (funciona com SP/API antigas). Em campo, a confirmacao vem no eco MODODATA (ver PreparaTabelas).
+            ModoDataConfirmado = (ModoData != 1);
+            if (ModoData == 1)
+                query = query + "MODODATA=1;";
 
 
             string host = "";
