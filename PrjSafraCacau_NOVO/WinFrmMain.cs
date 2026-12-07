@@ -304,6 +304,8 @@ namespace PrjSafraCacauNOVO
             // servidor = "25.99.228.216";
 
             acess = new AcessoDados(periodos, ConexaoAtual.SERVIDOR_IP, "", "", "  1");
+            // data que define o periodo: 0 = lote pronto/apronte (padrao), 1 = data de campo (colheita)
+            acess.ModoData = rbDataCampo.Checked ? 1 : 0;
             Cursor.Current = Cursors.WaitCursor;
             try
             {
@@ -317,6 +319,16 @@ namespace PrjSafraCacauNOVO
 
             }
             Cursor.Current = Cursors.Default;
+
+            if ((acess.ModoData == 1) && (!acess.ModoDataConfirmado) && (acess.SetorCodDescricao != null))
+            {
+                // servidor com SP 334 / API antigas: ignorou o pedido e mandou tudo pela data de apronte
+                rbDataApronte.Checked = true;
+                acess.ModoData = 0;
+                MessageBox.Show("O servidor ainda não tem a opção \"Data de campo\" (SP 334 / API desatualizadas).\n" +
+                    "Os números exibidos são pela data do lote pronto (apronte).",
+                    "Período pela data de campo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
 
             btnMensal.Enabled = true;
 
@@ -1853,7 +1865,8 @@ namespace PrjSafraCacauNOVO
                         periodos.PeriodoInfoColecao[0].Inicio.ToString("dd/MM/yyyy") +
                            
                     " a " + periodos.PeriodoInfoColecao[0].Fim.ToString("dd/MM/yyyy") + 
-                     ((periodos.FrequenciaCount > 1) ? " +"+ (periodos.FrequenciaCount-1).ToString() +" periodo anterior"  : "") );
+                     ((periodos.FrequenciaCount > 1) ? " +"+ (periodos.FrequenciaCount-1).ToString() +" periodo anterior"  : "") +
+                     (((acess != null) && (acess.ModoData == 1)) ? "  (pela data de campo)" : "") );
 
 
                 novoProducaoMensal.menuItem_Arroba = menuItem_Arroba;

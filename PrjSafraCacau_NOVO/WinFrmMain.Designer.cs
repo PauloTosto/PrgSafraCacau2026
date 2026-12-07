@@ -38,6 +38,9 @@
             rbSaf = new System.Windows.Forms.RadioButton();
             rbSelect = new System.Windows.Forms.RadioButton();
             rbTodas = new System.Windows.Forms.RadioButton();
+            gbModoData = new System.Windows.Forms.GroupBox();
+            rbDataApronte = new System.Windows.Forms.RadioButton();
+            rbDataCampo = new System.Windows.Forms.RadioButton();
             btnExcel = new System.Windows.Forms.Button();
             btnProdTipo = new System.Windows.Forms.Button();
             Button2 = new System.Windows.Forms.Button();
@@ -84,6 +87,7 @@
             ptDataGridView1 = new System.Windows.Forms.DataGridView();
             panel1.SuspendLayout();
             groupBox1.SuspendLayout();
+            gbModoData.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)NumericUpDown1).BeginInit();
             MainMenu1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataSet1).BeginInit();
@@ -118,6 +122,7 @@
             // 
             panel1.Controls.Add(btnMensal);
             panel1.Controls.Add(groupBox1);
+            panel1.Controls.Add(gbModoData);
             panel1.Controls.Add(btnExcel);
             panel1.Controls.Add(btnProdTipo);
             panel1.Controls.Add(Button2);
@@ -209,7 +214,45 @@
             rbTodas.Text = "Todas";
             rbTodas.UseVisualStyleBackColor = true;
             rbTodas.CheckedChanged += rbTodas_CheckedChanged;
-            // 
+            //
+            // gbModoData
+            //
+            gbModoData.Controls.Add(rbDataCampo);
+            gbModoData.Controls.Add(rbDataApronte);
+            gbModoData.Font = new System.Drawing.Font("Microsoft Sans Serif", 6F);
+            gbModoData.Location = new System.Drawing.Point(24, 40);
+            gbModoData.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            gbModoData.Name = "gbModoData";
+            gbModoData.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            gbModoData.Size = new System.Drawing.Size(366, 38);
+            gbModoData.TabIndex = 21;
+            gbModoData.TabStop = false;
+            gbModoData.Text = "Período pela data de";
+            //
+            // rbDataApronte
+            //
+            rbDataApronte.AutoSize = true;
+            rbDataApronte.Checked = true;
+            rbDataApronte.Location = new System.Drawing.Point(8, 15);
+            rbDataApronte.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            rbDataApronte.Name = "rbDataApronte";
+            rbDataApronte.Size = new System.Drawing.Size(118, 17);
+            rbDataApronte.TabIndex = 0;
+            rbDataApronte.TabStop = true;
+            rbDataApronte.Text = "Lote pronto (apronte)";
+            rbDataApronte.UseVisualStyleBackColor = true;
+            //
+            // rbDataCampo
+            //
+            rbDataCampo.AutoSize = true;
+            rbDataCampo.Location = new System.Drawing.Point(170, 15);
+            rbDataCampo.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            rbDataCampo.Name = "rbDataCampo";
+            rbDataCampo.Size = new System.Drawing.Size(120, 17);
+            rbDataCampo.TabIndex = 1;
+            rbDataCampo.Text = "Campo (colheita)";
+            rbDataCampo.UseVisualStyleBackColor = true;
+            //
             // btnExcel
             // 
             btnExcel.Location = new System.Drawing.Point(1121, 22);
@@ -609,6 +652,8 @@
             panel1.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
+            gbModoData.ResumeLayout(false);
+            gbModoData.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)NumericUpDown1).EndInit();
             MainMenu1.ResumeLayout(false);
             MainMenu1.PerformLayout();
@@ -660,6 +705,9 @@
         private System.Windows.Forms.RadioButton rbSaf;
         private System.Windows.Forms.RadioButton rbSelect;
         private System.Windows.Forms.RadioButton rbTodas;
+        private System.Windows.Forms.GroupBox gbModoData;
+        private System.Windows.Forms.RadioButton rbDataApronte;
+        private System.Windows.Forms.RadioButton rbDataCampo;
         private System.Windows.Forms.TabPage TPSetorQuadra;
         private System.Windows.Forms.DataGridView DGViewQuadrasSetor;
         private System.Windows.Forms.TabPage TPQuadras;
