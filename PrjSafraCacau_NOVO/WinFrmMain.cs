@@ -329,6 +329,7 @@ namespace PrjSafraCacauNOVO
                     "Os números exibidos são pela data do lote pronto (apronte).",
                     "Período pela data de campo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+            AjusteEmCursoPeloModoData(acess.ModoData == 1);
 
             btnMensal.Enabled = true;
 
@@ -1054,8 +1055,31 @@ namespace PrjSafraCacauNOVO
                 dtData2.Value = dtData1.Value;
 
         }
+        // Data de campo: num mes recente quase tudo o que foi colhido ainda esta secando (sem apronte), entao
+        // o seco do mes sai baixo ou zero. Ao carregar pela data de campo o "Producao em Curso" e ligado sozinho
+        // (o usuario pode desligar no menu); ao voltar ao apronte, volta como o usuario tinha deixado.
+        private bool emCursoLigadoPeloCampo = false;
+        private void AjusteEmCursoPeloModoData(bool campo)
+        {
+            if (campo)
+            {
+                if (!MenuItem4.Checked)
+                {
+                    MenuItem4.Checked = true;
+                    emCursoLigadoPeloCampo = true;
+                }
+            }
+            else if (emCursoLigadoPeloCampo)
+            {
+                MenuItem4.Checked = false;
+                emCursoLigadoPeloCampo = false;
+            }
+        }
+
          private void MenuItem4_Click(object sender, EventArgs e)
         {
+            // o usuario mexeu no "Producao em Curso": vale a escolha dele, nada a desfazer ao voltar ao apronte
+            if (sender == MenuItem4) emCursoLigadoPeloCampo = false;
             if ((sender as System.Windows.Forms.ToolStripMenuItem).Checked == true)
                 (sender as System.Windows.Forms.ToolStripMenuItem).Checked = false;
             else
